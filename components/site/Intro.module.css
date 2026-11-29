@@ -1,13 +1,12 @@
-/* Intro layer over the (future) 3D stage. Type-led: the name is the first screen. */
+/* Loading cover over the 3D stage on "/": the page opens on the shelf, this only holds the screen until the scene's
+   first frame, then fades out. */
 .intro {
   position: relative;
   z-index: 10;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: var(--s-8);
-  min-height: calc(100svh - 60px);
-  padding: var(--s-7) var(--margin) var(--s-6);
+  display: grid;
+  place-items: center;
+  min-height: calc(100svh - var(--header-h));
+  padding: var(--s-7) var(--margin);
   background: var(--bg);
   transition:
     opacity var(--dur) var(--ease-out),
@@ -19,96 +18,21 @@
   visibility: hidden;
 }
 
-.name {
-  font-size: var(--step-display);
-  line-height: 0.92;
-  letter-spacing: -0.04em;
-}
-
-.mask {
-  display: block;
-  overflow: hidden;
-  /* room for descenders inside the mask, given back so line spacing holds */
-  padding-bottom: 0.2em;
-  margin-bottom: -0.2em;
-}
-
-.line {
-  display: block;
-  animation: rise 700ms var(--ease-out) both;
-}
-
-@keyframes rise {
-  from {
-    transform: translateY(105%);
-  }
-}
-
-.foot {
+.loading {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "lead actions"
-    "links links";
-  align-items: end;
-  gap: var(--s-6) var(--s-7);
+  justify-items: center;
+  gap: var(--s-4);
+  width: min(100%, 16rem);
 }
 
-.lead {
-  grid-area: lead;
-  max-width: 34ch;
-  font-size: var(--step-lead);
-  line-height: 1.25;
+.status {
+  color: var(--muted);
+  font-size: var(--step-small);
 }
 
-.actions {
-  position: relative;
-  grid-area: actions;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s-2) var(--s-5);
-}
-
-.links {
-  grid-area: links;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 var(--s-5);
-  padding: 0;
-  list-style: none;
-}
-
-@media (max-width: 760px) {
-  .foot {
-    grid-template-columns: 1fr;
-    grid-template-areas:
-      "lead"
-      "actions"
-      "links";
-    gap: var(--s-5);
-  }
-
-  .intro {
-    padding-top: var(--s-6);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .line {
-    animation: none;
-  }
-
-  .intro {
-    transition: none;
-  }
-}
-
-/* Thin load line above the buttons while the scene gets ready after the click. */
+/* Thin load line: the scene's asset progress. */
 .progress {
-  position: absolute;
-  inset: calc(-1 * var(--s-4)) 0 auto;
+  width: 100%;
   height: 2px;
   background: color-mix(in srgb, var(--ink) 15%, transparent);
 }
@@ -116,7 +40,14 @@
 .progress > span {
   display: block;
   height: 100%;
-  background: var(--ink);
+  background: var(--accent);
   transform-origin: left;
   transition: transform var(--dur) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro,
+  .progress > span {
+    transition: none;
+  }
 }

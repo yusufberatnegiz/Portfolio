@@ -839,6 +839,9 @@ function place({ el, cx, cy, w, h }: Rect, size: { width: number; height: number
 }
 
 /** Lays each HTML button over its 3D object (projected bounding box, at least 44px). Mounted last, so poses are current. */
+/** Each CD's hit area at rest (no hover), reused while it is hovered. */
+const restRect = new Map<string, { cx: number; cy: number; w: number; h: number }>();
+
 export function OverlaySync() {
   useFrame(({ camera, size }) => {
     camera.updateMatrixWorld();
@@ -885,6 +888,15 @@ export function OverlaySync() {
       // CD spines tile edge to edge at the slot pitch, never overlapping (13 mm digipaks: about 16 px at 1440, under
       // WCAG 2.5.8's 24 px, a deliberate trade-off: the List view is the full-size route); everything else 44 px.
       const r = { el, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w: key.startsWith("cd:") ? x1 - x0 : Math.max(44, x1 - x0), h: Math.max(44, y1 - y0) };
+      // A hovered spine slides forward; its hit area stays where it rested, or at this pitch it would slide onto the
+      // neighbour and flicker the hover on and off.
+      const c = key.startsWith("cd:") ? rig.cases[key.slice(3)] : undefined;
+      if (c) {
+        const still = c.pull < 0.001 && c.lay < 0.001 && c.pick < 0.001;
+        if (still && c.hover < 0.001) restRect.set(key, { cx: r.cx, cy: r.cy, w: r.w, h: r.h });
+        const rest = restRect.get(key);
+        if (still && c.hover >= 0.001 && rest) Object.assign(r, rest);
+      }
       if (key === "start" || key === "eject") player[key] = r;
       else place(r, size);
     }

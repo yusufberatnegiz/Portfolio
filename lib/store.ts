@@ -36,7 +36,7 @@ function writePrefs(p: Prefs) {
 
 type Store = {
   prefs: Prefs;
-  /** True once the visitor pressed an intro button in this page session. */
+  /** True once the home page has entered the shelf in this page session. */
   entered: boolean;
   /** True when the current project page was reached through the 3D flow (Eject = history.back()). */
   arrivedVia3D: boolean;

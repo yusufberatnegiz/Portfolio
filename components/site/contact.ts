@@ -4,12 +4,6 @@ import { site as cv } from "@/lib/site";
 export const CV_UPDATED = "Nov 2026";
 export const CV_HREF = "/cv.pdf";
 
-export const contactLinks = [
-  { label: "Email", href: `mailto:${cv.links.email}` },
-  { label: "LinkedIn", href: cv.links.linkedin },
-  { label: "GitHub", href: cv.links.github },
-];
-
 /** Header "Links" menu. */
 export const socialLinks = [
   { label: "GitHub", href: cv.links.github },

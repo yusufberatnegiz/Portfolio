@@ -1241,7 +1241,8 @@ function plaster() {
 
 /** The wall the TV and shelves hang on: a shade lighter than the void, so the key light pools on it and the
  *  objects read as mounted, not floating. */
-const PLASTER = ["/models/ph/plastered_wall_diff_1k.jpg", "/models/ph/plastered_wall_nor_gl_1k.jpg", "/models/ph/plastered_wall_rough_1k.jpg"];
+// 512 px WebP: a tile covers only a small patch of the screen, so the 1k JPGs (2 MB) bought nothing visible.
+const PLASTER = ["/models/ph/plastered_wall_diff_512.webp", "/models/ph/plastered_wall_nor_gl_512.webp", "/models/ph/plastered_wall_rough_512.webp"];
 
 /** Plain wall for software rasterisers and low tiers (the photographed plaster costs too much there). */
 export function Wall({ L, rich }: { L: Layout; rich: boolean }) {

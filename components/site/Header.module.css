@@ -1,0 +1,142 @@
+.header {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-5);
+  padding: var(--s-2) var(--margin);
+  background: var(--bg);
+}
+
+.skip {
+  position: absolute;
+  top: var(--s-2);
+  left: var(--margin);
+  padding: var(--s-2) var(--s-4);
+  border-radius: var(--pill);
+  background: var(--ink);
+  color: var(--bg);
+  transform: translateY(-200%);
+}
+
+.skip:focus-visible {
+  transform: none;
+}
+
+/* Over the 3D room the bar is transparent, so the scene reads as one space. */
+.header[data-home] {
+  background: transparent;
+}
+
+.link {
+  font-size: var(--step-small);
+}
+
+.wordmark,
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--tap);
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .link:hover,
+  .wordmark:hover {
+    color: var(--accent);
+  }
+}
+
+.link:active,
+.wordmark:active {
+  color: var(--muted);
+}
+
+.link[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0 var(--s-5);
+}
+
+/* Links menu: a small panel under its button. */
+.links {
+  position: relative;
+}
+
+.links > button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 1;
+  min-width: 10rem;
+  margin: 0;
+  padding: var(--s-2) var(--s-4);
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  border-radius: calc(var(--radius-panel) / 2);
+  background: var(--surface);
+  list-style: none;
+}
+
+.menu .link {
+  width: 100%;
+}
+
+/* Narrow screens: name on the first row, the five items on a tight second row (44 px targets kept). */
+@media (max-width: 760px) {
+  .header {
+    padding-block: var(--s-1);
+    row-gap: 0;
+  }
+
+  /* Spread across the row: even spacing reads as a designed bar, not a wrapped line. */
+  .nav {
+    width: 100%;
+    justify-content: space-between;
+    gap: 0 var(--s-2);
+    font-size: var(--step-small);
+  }
+
+  /* Every item at least 44 px wide too ("CV" alone is 19 px); the row still fits on one line at 320 px. */
+  .nav > .link,
+  .links > button {
+    min-width: var(--tap);
+    justify-content: center;
+  }
+}
+
+.chevron {
+  display: inline-block;
+  transform-origin: 50% 50%;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+/* One path, turned when the menu is open, so the transition actually runs. */
+[aria-expanded="true"] > .chevron {
+  transform: rotate(180deg);
+}
+
+

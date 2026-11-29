@@ -1,0 +1,105 @@
+{
+  "name": "Yusuf Berat Negiz",
+  "title": "Software developer",
+  "location": "Antalya, Türkiye",
+  "yearsOfExperience": null,
+  "skills": {
+    "Languages": [
+      "Python",
+      "C++",
+      "C",
+      "Java",
+      "TypeScript",
+      "JavaScript",
+      "SQL"
+    ],
+    "AI / Computer Vision": [
+      "PyTorch",
+      "Hugging Face",
+      "OpenCV",
+      "SegFormer",
+      "YOLO",
+      "Semantic Segmentation",
+      "Object Detection"
+    ],
+    "LLM / AI Agents": [
+      "RAG",
+      "Multi-Agent Workflows",
+      "Document Retrieval",
+      "Vision LLMs (Claude)",
+      "Agent Evaluation"
+    ],
+    "Robotics": [
+      "ROS/ROS 2",
+      "Occupancy Grids",
+      "UAV/UGV Systems",
+      "Jetson"
+    ],
+    "Web / Mobile": [
+      "Next.js",
+      "React Native",
+      "Expo",
+      "Tailwind CSS",
+      "Supabase",
+      "PostgreSQL",
+      "Drizzle ORM"
+    ],
+    "Other": [
+      "Git",
+      "Linux",
+      "Vercel",
+      "Sentry",
+      "Raspberry Pi"
+    ]
+  },
+  "spokenLanguages": [
+    "Turkish (Native)",
+    "English (C2)",
+    "German (A2)"
+  ],
+  "experience": [
+    {
+      "company": "INNOSU R&D, NOOVOY AI",
+      "role": "AI Agent Intern",
+      "location": "Remote",
+      "start": "2026-07",
+      "end": null,
+      "highlights": [
+        "Contributed to an AI onboarding agent using RAG, document retrieval and context-aware response generation.",
+        "Worked on agent workflows for policy and FAQ retrieval, onboarding guidance, role-specific 30/90-day learning plans, mission assignment and progress tracking.",
+        "Contributed to the multi-agent architecture: interactions between specialized agents, users, internal knowledge sources and structured workflows.",
+        "Supported TRL 4 validation of the prototype through controlled testing, evaluation metrics, logging, failure-case analysis and human review.",
+        "Built and deployed the bilingual (Turkish/English) NOOVOY AI product website with Next.js, TypeScript and Tailwind CSS, including visual identity, responsive UI and automated smoke tests."
+      ],
+      "link": "https://noovoy-ai.vercel.app/"
+    },
+    {
+      "company": "Gamelab Istanbul",
+      "role": "Game Development Intern",
+      "location": "Remote",
+      "start": "2025-07",
+      "end": "2025-08",
+      "highlights": [
+        "Contributed to GlistEngine, a custom C++ game engine, implementing and improving engine components in an existing codebase.",
+        "Worked with engine systems, application logic and performance-oriented C++.",
+        "Found and fixed issues through debugging and code analysis in a large C++ project."
+      ],
+      "link": "https://www.glistengine.com"
+    }
+  ],
+  "education": [
+    {
+      "school": "Antalya Bilim University",
+      "degree": "Computer Engineering",
+      "location": "Antalya, TR",
+      "gpa": "3.1/4.0",
+      "graduation": "2027-06"
+    }
+  ],
+  "links": {
+    "email": "yusufberatnegiz@gmail.com",
+    "linkedin": "https://www.linkedin.com/in/yusuf-berat-negiz-b55a4a289/",
+    "github": "https://github.com/yusufberatnegiz",
+    "instagram": "https://www.instagram.com/ysuphnegiz"
+  }
+}

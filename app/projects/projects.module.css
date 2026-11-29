@@ -1,0 +1,316 @@
+/* The project list: one row per project in its band colour; the row fills with that colour on hover or focus. */
+.main {
+  --glow-at: 15% 12rem; /* behind the title and the first rows */
+  display: grid;
+  align-content: start;
+  gap: var(--s-6);
+  padding: var(--s-7) var(--margin) var(--s-9);
+}
+
+.count {
+  margin-top: var(--s-3);
+  color: var(--muted);
+  font-size: var(--step-lead);
+}
+
+.list {
+  display: grid;
+  gap: var(--s-2);
+  margin: var(--s-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  --band: var(--ink);
+  display: grid;
+  position: relative;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  grid-template-areas:
+    "name what"
+    "name meta";
+  align-items: start;
+  gap: var(--s-2) var(--s-5);
+  padding: var(--s-5) 0;
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    background-color var(--dur) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+
+.swatch {
+  flex-shrink: 0;
+  align-self: start;
+  /* Centred on the name's first line (name size x half its line height, minus half the swatch). */
+  margin-top: calc(clamp(1.5rem, 1.1rem + 1.4vw, 2.5rem) * 0.525 - 0.8rem);
+  /* A CD: the same ring disc the 404 and the shelf use. */
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 0.5rem solid var(--band);
+  border-radius: 50%;
+}
+
+/* The name is the link; its ::after stretches over the row, so the whole row opens the case study. */
+.link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.link::after {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  content: "";
+}
+
+.name {
+  display: flex;
+  gap: var(--s-3);
+  grid-area: name;
+  padding-right: var(--s-6);
+  font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.5rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.what {
+  display: grid;
+  grid-area: what;
+  gap: var(--s-2);
+  padding-right: var(--s-7);
+}
+
+.sentence {
+  max-width: 60ch;
+  font-size: var(--step-body);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+/* The proof reads as evidence: a small disc in the project colour before it. */
+.proof {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  font-weight: 500;
+}
+
+.proof::before {
+  flex-shrink: 0;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: currentColor;
+  content: "";
+  transform: translateY(-0.05em);
+}
+
+.meta {
+  grid-area: meta;
+  padding-right: var(--s-7);
+  color: var(--muted);
+  font-size: var(--step-small);
+}
+
+.role {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+
+/* Open cue: the arrow moves toward the page the row opens. */
+.open {
+  position: absolute;
+  top: var(--s-5);
+  right: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: calc(clamp(1.5rem, 1.1rem + 1.4vw, 2.5rem) * 0.525 - 0.5rem);
+  transition: transform var(--dur) var(--ease-out);
+}
+
+.row:has(.link:focus-visible) .open {
+  transform: translateX(4px);
+}
+
+.row:has(.link:active) {
+  transform: scale(0.99);
+}
+
+/* The row becomes the project's band: a layer behind it, bleeding past the content edge. */
+.row::before {
+  position: absolute;
+  inset: 0 calc(-1 * var(--s-4));
+  z-index: -1;
+  border-radius: 14px;
+  background: var(--band);
+  opacity: 0;
+  content: "";
+  transition: opacity var(--dur) var(--ease-out);
+}
+
+.row {
+  isolation: isolate;
+}
+
+/* At rest the row carries a hint of its project's colour, fading out from the swatch: the same rounded shape the
+   hover fill takes, one layer below it, so rest and hover read as one object. */
+.row::after {
+  position: absolute;
+  inset: 0 calc(-1 * var(--s-4));
+  z-index: -2;
+  border-radius: 14px;
+  background: linear-gradient(90deg, color-mix(in oklab, var(--band) 18%, transparent), transparent 70%);
+  content: "";
+}
+
+.row:has(.link:focus-visible)::before {
+  opacity: 1;
+}
+
+.row:has(.link:focus-visible),
+.row:has(.link:focus-visible) .meta,
+.row:has(.link:focus-visible) .role {
+  color: var(--band-ink);
+}
+
+.row:has(.link:focus-visible) .proof::before {
+  background: var(--band-ink);
+}
+
+@media (hover: hover) {
+  .row:hover .proof::before {
+    background: var(--band-ink);
+  }
+}
+
+.row:has(.link:focus-visible) .swatch {
+  border-color: var(--band-ink);
+}
+
+@media (hover: hover) {
+  .row:hover::before {
+    opacity: 1;
+  }
+
+  .row:hover,
+  .row:hover .meta,
+  .row:hover .role {
+    color: var(--band-ink);
+  }
+
+  .row:hover .swatch {
+    border-color: var(--band-ink);
+  }
+
+  .row:hover .open {
+    transform: translateX(4px);
+  }
+}
+
+/* The project's icon (the band's motif) at the end of the name column, in its colour; dark ink on the fill. */
+.motif {
+  grid-area: name;
+  justify-self: end;
+  align-self: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  margin-right: var(--s-4);
+  background: var(--band);
+  opacity: 0.45;
+  mask: var(--motif) no-repeat center / contain;
+  pointer-events: none;
+  transition: opacity var(--dur) var(--ease-out);
+}
+
+.row:has(.link:focus-visible) .motif {
+  background: var(--band-ink);
+  opacity: 0.2;
+}
+
+@media (hover: hover) {
+  .row:hover .motif {
+    background: var(--band-ink);
+    opacity: 0.2;
+  }
+}
+
+/* Browsers without :has() keep the link's own ring (the fill ring needs :has). */
+@supports selector(:has(*)) {
+  .link:focus-visible {
+    outline: none;
+  }
+}
+
+/* The keyboard ring sits on the fill, so it shows on every band colour. */
+.row:has(.link:focus-visible)::before {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3) var(--s-5);
+  margin-top: var(--s-8);
+}
+
+@media (max-width: 1024px) {
+  .motif {
+    display: none;
+  }
+
+  .row {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "name"
+      "what"
+      "meta";
+    padding: var(--s-5) 0;
+  }
+
+  /* Stacked: the arrow sits on the name line, so the text below can use the full width. */
+  .what,
+  .meta {
+    padding-right: 0;
+  }
+}
+
+/* A live site or repo on the proof line: its own link, above the row's stretched link. */
+.proofLink {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: var(--tap);
+  margin-block: calc((var(--tap) - 1.4em) / -2);
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 0.2em;
+}
+
+.proofLink:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .proofLink:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* Narrow screens: the fill (and its keyboard ring) stays inside the viewport. */
+@media (max-width: 760px) {
+  .row::before,
+  .row::after {
+    inset: 0 calc(-1 * var(--s-4) + 6px);
+  }
+}

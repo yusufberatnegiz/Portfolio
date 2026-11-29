@@ -1,0 +1,82 @@
+.main {
+  --glow-at: 25% 12rem; /* behind the headline */
+  display: grid;
+  align-content: center;
+  gap: var(--s-6);
+  min-height: calc(100svh - var(--header-h));
+  padding: var(--s-7) var(--margin) var(--s-8);
+}
+
+.lead {
+  color: var(--muted);
+  font-size: var(--step-lead);
+}
+
+/* What is on the shelf: one link per CD, each with a disc in its project colour. */
+.shelf {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cd {
+  --band: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--tap);
+  padding: 0 var(--s-4) 0 var(--s-2);
+  border-radius: var(--pill);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.disc {
+  flex-shrink: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 0.45rem solid var(--band);
+  border-radius: 50%;
+}
+
+.cd:focus-visible {
+  background: var(--band);
+  color: var(--band-ink);
+}
+
+.cd:focus-visible .disc {
+  border-color: var(--band-ink);
+}
+
+@media (hover: hover) {
+  .cd:hover {
+    background: var(--band);
+    color: var(--band-ink);
+  }
+
+  .cd:hover .disc {
+    border-color: var(--band-ink);
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-5);
+  margin-top: var(--s-4);
+}
+
+@media (max-width: 480px) {
+  .shelf {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

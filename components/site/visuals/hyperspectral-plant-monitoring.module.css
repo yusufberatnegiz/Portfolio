@@ -1,0 +1,122 @@
+/* The desktop viewport crops the unused phone layout at the bottom of the shared viewBox. */
+[data-stage]:has(> .scene) { aspect-ratio: 460 / 774; }
+
+.scene {
+  --stage: #100f0e;
+  --cream: #eee9e0;
+  --muted: #a39d93;
+  --green: var(--band-sage);
+  --label-size: 17px;
+  --value-size: 24px;
+  font-family: var(--font);
+  font-size: var(--value-size);
+  font-weight: 500;
+}
+
+.label { fill: var(--muted); font-size: var(--label-size); }
+.kicker { font-weight: 600; letter-spacing: .06em; }
+.unscanned { filter: grayscale(1) brightness(.55); }
+.scanned { clip-path: inset(0) fill-box; }
+
+.carriage { transform-box: view-box; }
+.carriageMount,
+.camera {
+  fill: #252320;
+  stroke: var(--stage);
+  stroke-width: 1.5;
+}
+.camera { fill: #3b3730; }
+
+.guide,
+.lens,
+.leaderCase,
+.slitLine,
+.sampleLeader,
+.curve,
+.resultLeader {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lens { stroke: var(--cream); stroke-width: 2; }
+.slit { opacity: 0; }
+.leaderCase { stroke: var(--stage); stroke-width: 3; opacity: .65; }
+.slitLine { stroke: var(--green); stroke-width: 1.25; }
+.sampleLeader { stroke: var(--green); stroke-width: 1.4; stroke-dasharray: 4 4; }
+.sample { fill: none; stroke: var(--cream); stroke-width: 2; }
+
+.dispersion,
+.slice { transform-box: fill-box; }
+.fan {
+  fill: color-mix(in srgb, var(--green) 34%, var(--stage));
+  stroke: var(--green);
+  stroke-width: 1;
+  stroke-opacity: .5;
+}
+.stripOutline { fill: none; stroke: var(--green); stroke-opacity: .65; stroke-width: 1; }
+.toneLow { fill: color-mix(in srgb, var(--green) 26%, var(--stage)); }
+.toneMid { fill: color-mix(in srgb, var(--green) 45%, var(--stage)); }
+.toneHigh { fill: color-mix(in srgb, var(--green) 70%, var(--stage)); }
+
+.slice { transform-origin: center; }
+.sliceTint {
+  fill: color-mix(in srgb, var(--green) 30%, var(--stage));
+  fill-opacity: .48;
+  stroke: var(--green);
+  stroke-width: 1.5;
+}
+
+.plot {
+  fill: #1b1a18;
+  stroke: var(--cream);
+  stroke-opacity: .25;
+  stroke-width: 1;
+}
+.guide { stroke: var(--muted); stroke-width: 1; }
+.curve { stroke: var(--green); stroke-width: 2.5; }
+.draw { stroke-dasharray: 1; }
+.result { fill: var(--accent); font-weight: 600; }
+.resultLeader { stroke: var(--accent); stroke-opacity: .55; stroke-width: 1.2; }
+.phone { display: none; }
+
+[data-state] .scanned { animation: scan var(--duration) linear var(--d) both paused; }
+[data-state] .slit { animation: fadeSlit var(--duration) ease-out var(--d) both paused; }
+[data-state] .reveal { animation: reveal var(--duration) ease-out var(--d) both paused; }
+[data-state] .dispersion { animation: disperse var(--duration) ease-out var(--d) both paused; }
+[data-state] .slice { animation: stack var(--duration) cubic-bezier(.45, 0, .2, 1) var(--d) both paused; }
+[data-state] .draw { animation: draw var(--duration) ease-out var(--d) both paused; }
+
+@keyframes scan { from { clip-path: inset(0 100% 0 0) fill-box; } }
+@keyframes fadeSlit { from { opacity: 1; } }
+@keyframes reveal { from { opacity: 0; } }
+@keyframes disperse { from { transform: scaleX(.005); } }
+@keyframes stack {
+  from {
+    opacity: 0;
+    transform: translate(var(--from-x), var(--from-y)) scale(.045, 3.5);
+  }
+  22% { opacity: 1; }
+}
+@keyframes draw { from { stroke-dashoffset: 1; opacity: 0; } }
+
+@media (width > 64rem) {
+  [data-stage]:has(> .scene) {
+    align-self: start;
+    /* Tall drawing: narrow enough that the card fits a 900 px first screen under the long title. */
+    width: min(100%, 38svh);
+  }
+
+  figure:has(> [data-stage] > .scene) > figcaption { gap: var(--s-2); }
+}
+
+@media (max-width: 64rem) {
+  [data-stage]:has(> .scene) { aspect-ratio: 460 / 900; }
+  .scene { --label-size: 22px; }
+  .wide { display: none; }
+  .phone { display: inline; }
+}
+
+@media print, (prefers-reduced-motion: reduce) {
+  [data-state] .scene * { animation: none !important; }
+}

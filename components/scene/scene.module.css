@@ -1,0 +1,1134 @@
+/* Canvas sits under the page (z 0); the overlay sits above the header (z 20) but only its controls take pointer events. */
+.root {
+  display: contents;
+}
+
+.root[data-visible="false"] {
+  visibility: hidden;
+}
+
+.canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+/* Paused under a project page: the frozen frame never shows around the page; still laid out, so no resize on return. */
+.root[data-paused="true"] .canvas {
+  visibility: hidden;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  pointer-events: none;
+}
+
+.overlay[inert] {
+  visibility: hidden;
+}
+
+.overlay > * {
+  pointer-events: auto;
+}
+
+.cds,
+.cds li {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.overlay > .cds {
+  pointer-events: none;
+}
+
+/* Transparent hit target laid over a 3D object by OverlaySync. */
+.hit {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+@media (hover: hover) {
+.hit:hover {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+}
+
+/* Keyboard focus over the 3D objects: an amber ring between two dark rings, so it holds 3:1 on the walnut,
+   the dark wall, the cream booklet and the pastel spines alike. */
+.hit:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 7px var(--bg);
+}
+
+.hit[aria-disabled="true"] {
+  cursor: progress;
+}
+
+/* Hover/focus label: a printed cream card like the booklet (part of the room, not a tooltip), no shadow;
+   OverlaySync anchors it above the shelf. Appears instantly. */
+.cdLabel {
+  --card-muted: #57514a; /* 7:1 on the cream */
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: 18rem;
+  padding: var(--s-3) var(--s-4);
+  border-radius: calc(var(--radius-panel) / 2);
+  background: var(--ink);
+  color: var(--bg);
+  font-size: var(--step-small);
+  line-height: 1.4;
+  /* Hoverable (WCAG 1.4.13): the pointer can move onto the label without it closing. */
+  pointer-events: auto;
+}
+
+.cdLabel p {
+  margin: 0;
+}
+
+/* One technology never breaks across lines. */
+.cdLabel .cdMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-2);
+  margin-top: var(--s-1);
+  color: var(--card-muted);
+  white-space: nowrap;
+}
+
+.featured {
+  padding: 0 var(--s-2);
+  border: 1.5px solid var(--card-muted);
+  border-radius: var(--pill);
+  color: var(--card-muted);
+  font-size: 0.85em;
+}
+
+.cdLabel .cdTitle {
+  margin-bottom: var(--s-1);
+  font-weight: 500;
+}
+
+/* Touch-only: the first tap selects, no label. */
+@media (hover: none) {
+  .cdLabel {
+    display: none;
+  }
+}
+
+/* Top centre, just below the header row (the header owns the top bar). */
+/* Segmented control: the current view filled in cream, the other at AA contrast; 44 px tall segments. */
+.toggle {
+  position: absolute;
+  top: 100px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  padding: 2px;
+  border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  border-radius: var(--pill);
+  transform: translateX(-50%);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.toggle > span[aria-hidden] {
+  display: none;
+}
+
+.toggle > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 var(--s-4);
+  border-radius: var(--pill);
+}
+
+.toggle > a[aria-current] {
+  background: var(--ink);
+  color: var(--bg);
+  text-decoration: none;
+  cursor: default;
+}
+
+/* Narrow screens: the header wraps to two rows, so the toggle joins the bottom controls (left side). */
+@media (max-width: 47.99rem) {
+  .toggle {
+    /* Under the two-row header and the role line. */
+    top: 140px;
+  }
+}
+
+.toggle a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+.toggle a:hover {
+  color: var(--accent);
+}
+}
+
+.controls {
+  position: absolute;
+  right: var(--margin);
+  bottom: var(--s-5);
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.round,
+.pill,
+.textButton {
+  gap: var(--s-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  border: 0;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+
+.round {
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.pill {
+  padding: 0 var(--s-5);
+  border-radius: var(--pill);
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.pill[aria-pressed="true"],
+.motion[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+@media (hover: hover) {
+  .round:hover,
+  .pill:hover {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+}
+
+.round:active,
+.pill:active {
+  transform: scale(0.96);
+}
+
+.textButton {
+  padding: 0 var(--s-3);
+  background: none;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media (hover: hover) {
+.textButton:hover {
+  color: var(--accent);
+}
+}
+
+/* The page on the TV: above the page (z 1) so it can cover it during the handoff, under the header (z 20).
+   TvSync sets its size and its matrix3d onto the screen quad. */
+.preview {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10;
+  overflow: hidden;
+  visibility: hidden;
+  opacity: 0;
+  background: var(--bg);
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.previewPage {
+  overflow: hidden;
+  background: var(--bg);
+}
+
+/* The real header sits over the preview; this keeps the page below it as on the real route. */
+.headerSpace {
+  height: var(--header-h, 0px);
+}
+
+/* Reduced-motion cuts; above the header, never interactive. */
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.veil {
+  background: var(--bg);
+}
+
+.notice {
+  position: fixed;
+  right: var(--margin);
+  bottom: var(--s-5);
+  left: var(--margin);
+  z-index: 30;
+  max-width: 34rem;
+  margin-inline: auto;
+  padding: var(--s-5);
+  border-radius: var(--radius-panel);
+  background: var(--surface-2);
+}
+
+.noticeActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+  margin-top: var(--s-4);
+}
+
+.notice .pill {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* Phone CD picker: caption and arrows under the row of covers (the covers themselves are 3D). */
+.picker {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.picker > * {
+  pointer-events: auto;
+}
+
+.pickerCaption {
+  position: absolute;
+  right: var(--margin);
+  bottom: calc(var(--s-5) + var(--tap) + var(--s-3));
+  left: var(--margin);
+  margin: 0;
+  padding: var(--s-4);
+  border-radius: var(--radius-panel);
+  background: var(--bg);
+  color: var(--muted);
+  font-size: var(--step-small);
+  line-height: 1.4;
+  text-align: center;
+}
+
+.pickerTitle {
+  display: block;
+  margin-bottom: var(--s-1);
+  color: var(--ink);
+  font-size: var(--step-lead);
+  font-weight: 500;
+}
+
+.pickerNav {
+  position: absolute;
+  right: var(--margin);
+  bottom: var(--s-5);
+  left: var(--margin);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-4);
+}
+
+.pickerNav button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* TV glass over the page copy: a soft diagonal reflection (a lit surface, not decoration) and the dirt layer.
+   TvSync sets --glass (1 on the wall, 0 once the screen fills the view) and --dirt (0 to 1, builds up over time). */
+.glass {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--glass, 0);
+  /* The room's ceiling light on the glass: a faint sheen from the top edge and one crisp, thin glint
+     (a lit surface, not UI decoration; a wide soft band read as a smudge). */
+  background:
+    linear-gradient(180deg, rgb(255 244 228 / 0.07), transparent 38%),
+    linear-gradient(118deg, transparent 30%, rgb(255 244 228 / 0.06) 31%, rgb(255 244 228 / 0.06) 33.5%, transparent 34.5%);
+}
+
+/* The picker owns the bottom of the screen while it is open (Close leaves it). */
+.overlay:has(.picker) .controls,
+.overlay:has(.picker) .toggle,
+.overlay:has(.picker) .role {
+  visibility: hidden;
+}
+
+/* Play / Eject under the player while a CD is loaded; OverlaySync places it. */
+/* Centred in the band under the scene (desktop), above the bottom controls (phones). */
+.playRow {
+  position: absolute;
+  bottom: calc(var(--s-5) + var(--tap) + var(--s-5));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.primary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--tap);
+  padding: 0 var(--s-5);
+  border: 0;
+  border-radius: var(--pill);
+  background: var(--accent);
+  color: var(--bg);
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.pickerClose {
+  position: absolute;
+  top: 140px;
+  right: var(--margin);
+}
+
+.pickerCaption p {
+  margin: 0;
+}
+
+.pickerCaption .primary {
+  margin-top: var(--s-4);
+}
+
+.pickerCount {
+  min-width: 4ch;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.pickerTech {
+  margin-top: var(--s-1) !important;
+  color: var(--muted);
+}
+
+/* While the TV shows a project the shelf chrome fades out; it stays clickable (links always work). */
+.overlay[data-tv] .toggle,
+.overlay[data-tv] .controls {
+  opacity: 0;
+  transition: opacity 400ms var(--ease-out);
+}
+
+/* Bottom-right controls: quiet ghost buttons (44 px targets), so they never compete with Play. */
+.controls .round {
+  border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  background: transparent;
+  color: var(--ink);
+}
+
+/* Faded chrome comes back when a keyboard user reaches it. */
+.overlay[data-tv] .toggle:focus-within,
+.overlay[data-tv] .controls:focus-within {
+  opacity: 1;
+}
+
+/* Phones: sound and motion sit top-right, beside the toggle; the bottom belongs to Play / Eject. */
+@media (max-width: 47.99rem) {
+  .controls {
+    top: 140px;
+    bottom: auto;
+  }
+
+  .playRow {
+    bottom: var(--s-5);
+  }
+
+  .toggle {
+    left: var(--margin);
+    transform: none;
+  }
+}
+
+.tvHover {
+  cursor: pointer;
+}
+
+/* Picker arrows stay neutral; amber is for Load only. */
+.pickerNav .round,
+.pickerNav .round:hover {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* The header steps back while the phone picker is open. */
+body:has([role="dialog"][aria-modal="true"]) header {
+  opacity: 0.35;
+}
+
+/* Desktop: OverlaySync places the Play row under the TV (top-left origin, its own transform). */
+@media (min-width: 48rem) {
+  .playRow {
+    top: 0;
+    bottom: auto;
+    left: 0;
+    transform: none;
+  }
+}
+
+/* The shelf button's hover tint never shows through the open picker. */
+.overlay:has(.picker) .hit[aria-haspopup] {
+  visibility: hidden !important;
+}
+
+/* Manual: the site's black CD booklet opened over a dark room. Paper pages, black boards. */
+.manual {
+  width: min(52rem, calc(100vw - 2 * var(--margin)));
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  color: #1a1714;
+}
+
+.manual::backdrop {
+  background: rgb(10 9 8 / 0.92);
+}
+
+.book {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  /* Black boards around the paper, a stack of page edges under it. */
+  padding: 12px;
+  border-radius: 6px;
+  background: #0d0c0b;
+  box-shadow: 0 30px 60px rgb(0 0 0 / 0.6);
+  perspective: 2200px;
+}
+
+.page {
+  position: relative;
+  height: 25rem; /* fixed: the book never moves while a leaf turns */
+  padding: var(--s-6) var(--s-7) calc(var(--s-8) + var(--s-4)); /* the folio has its own band */
+  background: #ece6da;
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+/* Gutter: both pages darken softly toward the spine. */
+.book > .page:nth-child(1) {
+  box-shadow: inset -16px 0 20px -18px rgb(16 15 14 / 0.45);
+}
+
+.book > .page:nth-child(2) {
+  box-shadow: inset 16px 0 20px -18px rgb(16 15 14 / 0.45);
+}
+
+.runningHead {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0 0 var(--s-5) !important;
+  color: rgb(26 23 20 / 0.75);
+  font-size: var(--step-small);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.runningDot {
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 0.2rem solid var(--accent);
+  border-radius: 50%;
+}
+
+.page h3 {
+  margin: 0 0 var(--s-4);
+  font-size: var(--step-lead);
+  letter-spacing: -0.01em;
+}
+
+.page p,
+.page ol,
+.page dl {
+  margin: 0 0 var(--s-3);
+}
+
+.page ol {
+  padding-left: 1.4em;
+  list-style: none;
+  counter-reset: step;
+}
+
+.page li {
+  position: relative;
+  counter-increment: step;
+}
+
+.page li::before {
+  position: absolute;
+  left: -1.4em;
+  content: counter(step);
+  color: #8a5a12;
+  font-weight: 700;
+}
+
+.page li + li {
+  margin-top: var(--s-2);
+}
+
+.page dt {
+  font-weight: 600;
+}
+
+.page dd {
+  margin: 0 0 var(--s-3);
+}
+
+.page a {
+  color: inherit;
+}
+
+.folio {
+  position: absolute;
+  right: var(--s-7);
+  bottom: var(--s-4);
+  color: rgb(26 23 20 / 0.8);
+}
+
+/* The turning leaf: two faces (the page it lifts, the page it lays down), hinged on the spine. */
+.leaf {
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: 50%;
+  width: calc(50% - 12px);
+  transform-origin: left center;
+  transform-style: preserve-3d;
+}
+
+.book[data-turn="next"] .leaf {
+  animation: leafNext var(--flip) cubic-bezier(0.45, 0.05, 0.3, 1) both;
+}
+
+.book[data-turn="prev"] .leaf {
+  left: 12px;
+  transform-origin: right center;
+  animation: leafPrev var(--flip) cubic-bezier(0.45, 0.05, 0.3, 1) both;
+}
+
+.leafFace {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+
+.leafFace > .page {
+  height: 100%;
+  min-height: 0;
+}
+
+/* Light across the bend: the leaf darkens as it rises off the page. */
+.leafFace::after {
+  position: absolute;
+  inset: 0;
+  /* Light falling across the lifted sheet: darker at the fold. */
+  background: linear-gradient(to right, rgb(16 15 14 / 0.14), rgb(16 15 14 / 0.02) 60%);
+  content: "";
+  pointer-events: none;
+}
+
+.leafBack {
+  background: #e3dccf;
+  transform: rotateY(180deg);
+}
+
+@keyframes leafNext {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(-180deg);
+  }
+}
+
+@keyframes leafPrev {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(180deg);
+  }
+}
+
+/* Single page (phones): the leaf lifts the old page off to the left; the new one is under it. */
+.book[data-single] .leaf {
+  left: 12px;
+  width: calc(100% - 24px);
+  transform-origin: left center;
+}
+
+.book[data-single][data-turn="prev"] .leaf {
+  animation-name: leafNext;
+}
+
+/* The black cover: closed over the right page, then it swings open on the spine. */
+.cover {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--s-1);
+  width: 50%;
+  padding: var(--s-6);
+  border-radius: 0 6px 6px 0;
+  background: #0d0c0b;
+  color: #ece6da;
+  transform-origin: left center;
+  visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.book[data-opening] .cover {
+  visibility: visible;
+  animation: coverOpen var(--open) cubic-bezier(0.55, 0, 0.35, 1) both;
+}
+
+@keyframes coverOpen {
+  0%,
+  25% {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(-178deg);
+  }
+}
+
+.coverDisc {
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-bottom: auto;
+  border: 1.1rem solid var(--accent);
+  border-radius: 50%;
+}
+
+.coverTitle {
+  font-size: var(--step-head);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.coverSub {
+  color: rgb(236 230 218 / 0.8);
+}
+
+.manualClose {
+  position: absolute;
+  top: calc(-1 * var(--tap) - 12px);
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--bg);
+  cursor: pointer;
+}
+
+.manualNav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-3);
+  margin-top: var(--s-5);
+  color: var(--ink);
+}
+
+.manualNav p {
+  min-width: 12rem;
+  margin: 0;
+  text-align: center;
+}
+
+.manualNav button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  border: 1px solid color-mix(in srgb, var(--ink) 60%, transparent);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.manualNav button:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+@media (max-width: 47.99rem) {
+  .book {
+    grid-template-columns: 1fr;
+  }
+
+  .cover {
+    left: 0;
+    width: 100%;
+    border-radius: 6px;
+  }
+
+  .page {
+    height: min(26rem, 56svh);
+    padding: var(--s-5) var(--s-5) var(--s-7);
+  }
+
+
+
+  .manualNav p {
+    min-width: 0;
+    flex: 1;
+    font-size: var(--step-small);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leaf,
+  .cover {
+    display: none;
+  }
+}
+
+/* The header leaves entirely while the phone picker is open (it is modal). */
+body:has([role="dialog"][aria-modal="true"]) header {
+  visibility: hidden;
+}
+
+.pickerNav .round:disabled {
+  border: 1px solid color-mix(in srgb, var(--ink) 40%, transparent);
+  background: transparent;
+  color: var(--ink);
+  opacity: 0.4;
+}
+
+.playRow {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Phones: the description stays off the small TV (the picker shows it); controls back to the bottom-right,
+   Play / Eject bottom-left on the same line. */
+@media (max-width: 47.99rem) {
+
+  .controls {
+    top: auto;
+    bottom: max(var(--s-5), env(safe-area-inset-bottom));
+  }
+
+  .playRow {
+    right: auto;
+    bottom: max(var(--s-5), env(safe-area-inset-bottom));
+    left: var(--margin);
+    transform: none;
+  }
+
+  .pickerClose {
+    top: 72px;
+  }
+
+  .pickerHeading {
+    position: absolute;
+    top: 72px;
+    left: var(--margin);
+    display: flex;
+    align-items: center;
+    min-height: var(--tap);
+    margin: 0;
+    color: var(--ink);
+    font-size: var(--step-lead);
+    font-weight: 500;
+  }
+}
+
+@media (min-width: 48rem) {
+  .pickerHeading {
+    display: none;
+  }
+}
+
+@media (max-width: 47.99rem) {
+
+  .playName {
+    display: none;
+  }
+}
+
+/* Bottom controls: icon plus a visible word on wider screens. */
+.ctlLabel {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  .controls .round {
+    gap: var(--s-2);
+    padding: 0 var(--s-4);
+    border-radius: var(--pill);
+  }
+
+  .ctlLabel {
+    display: inline;
+    font-size: var(--step-small);
+  }
+}
+
+/* Phones: the description shows on the loaded TV too. */
+@media (max-width: 47.99rem) {
+
+  .pickerNav .round:disabled {
+    opacity: 0.55;
+  }
+}
+
+.toggle a {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  text-decoration-thickness: 1px;
+}
+
+/* Focus on the amber pill: a cream ring, distinct from the fill. */
+.primary:focus-visible {
+  outline-color: var(--ink);
+}
+
+@media (max-width: 47.99rem) {
+
+  .pickerCaption {
+    font-size: 1rem;
+  }
+}
+
+.toggle > a[aria-current]:hover {
+  color: var(--bg);
+}
+
+/* Desktop: role line + toggle as one block that OverlaySync sets just above the TV. */
+.topBlock {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: max-content;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-3);
+  transform: translate(-50%, 64px);
+}
+
+.topBlock .role,
+.topBlock .toggle {
+  position: static;
+  transform: none;
+}
+
+.overlay[data-tv] .topBlock {
+  opacity: 0;
+  transition: opacity 400ms var(--ease-out);
+}
+
+.overlay[data-tv] .topBlock:focus-within {
+  opacity: 1;
+}
+
+.overlay:has(.picker) .topBlock {
+  visibility: hidden;
+}
+
+@media (max-width: 47.99rem) {
+  .topBlock {
+    position: static;
+    transform: none;
+  }
+
+  .topBlock .role,
+  .topBlock .toggle {
+    position: absolute;
+  }
+}
+
+.playShort {
+  display: none;
+}
+
+@media (max-width: 47.99rem) {
+  .playShort {
+    display: inline;
+  }
+
+}
+
+/* The house lights go down during Play; the header only steps back, staying at AA (cream at 0.7 on near-black is above 7:1). */
+body:has([data-starting]) header {
+  opacity: 0.7;
+  transition: opacity 400ms var(--ease-out);
+}
+
+/* Desktop idle cue over the CD row until the first pick: amber word, caret pointing down at the spines. */
+.pickCue {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  color: var(--accent);
+  font-size: var(--step-small);
+  font-weight: 500;
+  text-align: center;
+  pointer-events: none;
+}
+
+.pickCue::after {
+  content: "";
+  display: block;
+  width: 0;
+  height: 0;
+  margin: 4px auto 0;
+  border: 6px solid transparent;
+  border-bottom: 0;
+  border-top-color: var(--accent);
+}
+
+.pickCue[hidden] {
+  display: none;
+}
+
+@media (max-width: 47.99rem) {
+  .pickCue {
+    display: none;
+  }
+
+  /* Phones: Eject is a labelled 44 px pill, ringed like the sound and motion buttons. */
+  .playRow .textButton {
+    padding: 0 var(--s-4);
+    border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+    border-radius: 999px;
+    text-decoration: none;
+  }
+}
+
+/* Desktop loaded row: the pitch on the left, Play / Eject on the right, all under the screen. */
+@media (min-width: 48rem) {
+  .playRow {
+    justify-content: flex-end;
+  }
+
+  .playPitch {
+    flex: 1;
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--step-small);
+    line-height: 1.4;
+  }
+}
+
+/* Phone picker: the pager, pitch and Load stack bottom up in one column. */
+.pickerCaption .pickerNav {
+  position: static;
+  margin-bottom: var(--s-3);
+}
+
+.pickerCaption {
+  bottom: max(var(--s-5), env(safe-area-inset-bottom));
+}
+
+/* First / last CD: the spent arrow stays legible (muted, ringed), not a near-black ghost. */
+.pickerNav .round:disabled,
+.pickerNav .round:disabled:hover {
+  border: 1px solid var(--muted); /* 7:1 on the picker black (a 30% ring was 2.6:1) */
+  background: transparent;
+  color: var(--muted);
+  opacity: 1;
+}
+
+
+
+/* Left-hand folio at the outer corner. */
+.book:not([data-single]) > .page:nth-child(1) .folio {
+  right: auto;
+  left: var(--s-7);
+}
+
+/* Single page (phones): no spine cue on the outer edge; the cover covers the whole board. */
+.book[data-single] > .page:nth-child(1) {
+  box-shadow: inset 16px 0 20px -18px rgb(16 15 14 / 0.35);
+}
+
+@media (max-width: 47.99rem) {
+  .cover {
+    inset: 0;
+    width: auto;
+  }
+}
+
+.backToShelf {
+  min-height: var(--tap);
+  margin-top: var(--s-2);
+  padding: 0 var(--s-5);
+  border: 0;
+  border-radius: var(--pill);
+  background: #1a1714;
+  color: #ece6da;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* Phones: the turning leaf stays on the book (clipped at the boards), the cover matches the page block. */
+@media (max-width: 47.99rem) {
+  .book[data-single] {
+    overflow: hidden;
+  }
+
+  .cover {
+    inset: 12px;
+    border-radius: 0;
+  }
+}

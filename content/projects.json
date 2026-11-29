@@ -1,0 +1,296 @@
+[
+  {
+    "slug": "accountie",
+    "title": "Accountie",
+    "oneLiner": "Turns receipt photos into reviewable journal entries for Turkish accountants who use Luca.",
+    "role": "Full-stack developer",
+    "contribution": "Built the web app: receipt reading with Claude, the journal-entry rules, review and approval, and a Chrome extension that imports client firms from Luca and is built to fill approved entries into it. Added credit-based billing, request rate limits, Sentry monitoring and the Vercel deployment.",
+    "teamSize": null,
+    "year": 2026,
+    "duration": null,
+    "tech": [
+      "Next.js",
+      "TypeScript",
+      "Supabase (PostgreSQL)",
+      "Drizzle ORM",
+      "Claude (vision LLM)",
+      "ExcelJS",
+      "Chrome extension",
+      "Sentry",
+      "Cloudflare Turnstile",
+      "Vitest",
+      "Vercel"
+    ],
+    "live": "https://accountie.app",
+    "repo": "https://github.com/yusufberatnegiz/Accountie",
+    "result": null,
+    "problem": "Turkish accounting offices type receipt, invoice and Z-report data into the Luca accounting software by hand.",
+    "approach": "A phone photo of a receipt is read by a vision LLM (Claude), which extracts seller, tax number, date, VAT per rate, total and payment type; unreadable fields stay empty and flagged. Account codes come from a rule table, not the model, and amounts are computed in integer kuruş, so debits must equal credits before approval. Approved entries are exported to an Excel file for Luca's Excel import screen (its column layout is not yet checked against Luca's template), and the extension is built to fill them in directly.",
+    "resultText": "Deployed at accountie.app with credit-based billing.",
+    "images": [
+      {
+        "file": "fis-listesi-ui.png",
+        "sourceUrl": "own work",
+        "alt": "Accountie receipt list for a sample firm: twelve receipts with status, totals and the Luca export panel (Turkish interface, sample data)",
+        "width": 742,
+        "height": 468,
+        "caption": "Receipt list in the web app (sample data)"
+      },
+      {
+        "file": "luca-ya-yaz-ui.png",
+        "sourceUrl": "own work",
+        "alt": "Chrome extension panel selecting approved receipts to write into Luca (Turkish interface, sample data)",
+        "width": 420,
+        "height": 704,
+        "caption": "Extension: approved receipts to Luca"
+      },
+      {
+        "file": "firmalari-cek-ui.png",
+        "sourceUrl": "own work",
+        "alt": "Extension step that imports client firms and their charts of accounts from Luca (Turkish interface)",
+        "width": 744,
+        "height": 264,
+        "caption": "Extension: import firms from Luca"
+      }
+    ],
+    "order": 1,
+    "featured": true,
+    "accent": "amber",
+    "highlights": [
+      "Receipt reading with Claude, journal-entry rules, review and approval",
+      "Chrome extension that imports client firms from Luca and is built to fill approved entries",
+      "Credit-based billing, request rate limits and Sentry monitoring",
+      "Vercel deployment"
+    ]
+  },
+  {
+    "slug": "teknofest-saka",
+    "title": "TEKNOFEST S.A.K.A",
+    "oneLiner": "Perception, mapping and a Unity test bench for a drone that finds a safe route for a ground vehicle in a disaster area.",
+    "role": "Computer vision and autonomy developer",
+    "contribution": "Built the Unity simulation: synthetic labelled aerial data, a closed-loop test bench and a live mode that runs the Python flight programs against ArduPilot SITL. Trained SegFormer-B0 for traversability and YOLOv8n for the landing target, and turned their output into a 2D occupancy grid and route for the ground vehicle.",
+    "teamSize": null,
+    "year": 2026,
+    "duration": null,
+    "tech": [
+      "Python",
+      "PyTorch",
+      "SegFormer-B0",
+      "YOLOv8n",
+      "OpenCV",
+      "Unity (C#)",
+      "ONNX / Unity Inference",
+      "ArduPilot SITL",
+      "MAVLink",
+      "Jetson Orin Nano"
+    ],
+    "live": null,
+    "repo": "private",
+    "result": "27/27 safe routes in simulation",
+    "problem": "In the TEKNOFEST autonomous systems competition, a fixed-wing drone surveys a 50 by 50 m disaster area, finds a landing target and must hand a ground vehicle a safe route through rubble. Only one of three corridors is open, and no marker shows which.",
+    "approach": "The drone's frames are segmented into drivable and blocked ground (SegFormer-B0) and searched for the target (YOLOv8n). Results from several views are fused into a 1 m grid, obstacles are inflated by the vehicle's footprint and A* plans the route; a route that is not continuous through free space is never released. The same pipeline is mirrored in Python for the onboard computer, and a parity tool confirms the two agree on 162 of 162 cases.",
+    "resultText": "In simulation, 27 of 27 seeded test fields got a safe route, with no wrong routes; route ends were a median 0.38 m from the target. 93 Unity EditMode tests cover the planner, fusion and MAVLink encoding.",
+    "images": [
+      {
+        "file": "01_live_keyframe_nadir.jpg",
+        "sourceUrl": "own work",
+        "alt": "Simulated top-down drone frame of the disaster field: rubble corridors around the H landing target",
+        "width": 1920,
+        "height": 1200,
+        "caption": "Drone frame from the Unity field"
+      },
+      {
+        "file": "03b_segmentation_overlay.jpg",
+        "sourceUrl": "own work",
+        "alt": "Segmentation overlay: drivable ground in green, obstacles in red, the target marked",
+        "width": 1920,
+        "height": 1200,
+        "caption": "Segmentation: drivable ground and obstacles"
+      },
+      {
+        "file": "05_planning_grid_route.png",
+        "sourceUrl": "own work",
+        "alt": "Occupancy grid with free cells in white and the planned route in cyan",
+        "width": 1000,
+        "height": 1000,
+        "caption": "Occupancy grid and planned route"
+      }
+    ],
+    "order": 2,
+    "featured": true,
+    "accent": "clay",
+    "highlights": [
+      "Unity simulation: synthetic labelled aerial data, a closed-loop test bench and a live mode that runs the Python flight programs against ArduPilot SITL",
+      "Trained SegFormer-B0 for traversability and YOLOv8n for the landing target",
+      "Turned their output into a 2D occupancy grid and route for the ground vehicle"
+    ],
+    "stats": [
+      {
+        "value": "79.5%",
+        "label": "Segmentation mIoU, SegFormer-B0 (first dataset)"
+      },
+      {
+        "value": "98.5%",
+        "label": "Target detection mAP@50, YOLOv8n"
+      },
+      {
+        "value": "0.19 m",
+        "label": "Stop distance from the target, single live SITL run"
+      },
+      {
+        "value": "162/162",
+        "label": "Unity and Python parity cases"
+      }
+    ],
+    "galleryTitle": "Simulation frames",
+    "footage": {
+      "file": "saka-uav-survey.mp4",
+      "poster": "saka-uav-survey-poster.jpg",
+      "width": 960,
+      "height": 540,
+      "caption": "Unity simulation (v1): the drone's survey flight over the field and its parachute descent to the landing pad, 1.5x speed",
+      "alt": "Unity simulation: a fixed-wing drone flies over a sand field ringed with rubble, then descends under a parachute onto a blue landing pad"
+    }
+  },
+  {
+    "slug": "exai",
+    "title": "Exai",
+    "oneLiner": "Turns course materials and past exams into exam-style practice questions.",
+    "role": "Full-stack developer",
+    "contribution": "Built the product: course setup and material uploads, the question-generation pipeline, one-question-at-a-time practice with AI grading, exam mode, weak-topic review and billing.",
+    "teamSize": 1,
+    "year": 2026,
+    "duration": null,
+    "tech": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "shadcn/ui",
+      "Supabase",
+      "OpenAI",
+      "Zod",
+      "Paddle",
+      "Vercel"
+    ],
+    "live": "https://exai.study",
+    "repo": "https://github.com/yusufberatnegiz/Exai",
+    "result": null,
+    "problem": "Students preparing for quizzes, midterms and finals need practice questions that look like their own course's exams.",
+    "approach": "Students upload notes, slides, PDFs and past exams, and the pipeline analyses the exams for language, task patterns, mark allocation, format and difficulty. It then generates original questions in that style, each with source and style references, and rejects copied stems, duplicates and malformed output before saving. Students answer one question at a time, get graded feedback, and get follow-up sets for weak topics.",
+    "resultText": "Deployed at exai.study as an MVP covering the full study loop, from sign-up to billing.",
+    "images": [
+      {
+        "file": "exai-home-hero.png",
+        "sourceUrl": "https://raw.githubusercontent.com/yusufberatnegiz/Exai/master/docs/exai-home.png",
+        "alt": "Exai home page: Turn your course materials into realistic exam practice with AI",
+        "width": 1000,
+        "height": 560,
+        "caption": "Exai home page"
+      }
+    ],
+    "order": 3,
+    "featured": true,
+    "accent": "steel",
+    "highlights": [
+      "Course setup and material uploads",
+      "Question-generation pipeline in the style of past exams",
+      "One-question-at-a-time practice with AI grading, exam mode and weak-topic review",
+      "Billing"
+    ]
+  },
+  {
+    "slug": "hyperspectral-plant-monitoring",
+    "title": "Low-Cost Hyperspectral Plant Monitoring",
+    "spineTitle": "Hyperspectral",
+    "oneLiner": "A hyperspectral plant-monitoring system, in progress with Altıntar Tarım.",
+    "role": "Camera and monitoring-system developer",
+    "contribution": "Designing the whole system: a pushbroom hyperspectral camera from a monochrome sensor, M12 optics and a diffraction grating, the rail that carries it over the plants, the Raspberry Pi 5 and PostgreSQL data side, the web dashboard, and the spectral and RGB analysis.",
+    "teamSize": null,
+    "year": 2026,
+    "duration": null,
+    "tech": [
+      "Monochrome global-shutter sensor",
+      "M12 optics",
+      "Diffraction grating",
+      "Raspberry Pi 5",
+      "PostgreSQL",
+      "Spectral indices",
+      "PLSR"
+    ],
+    "live": null,
+    "repo": null,
+    "result": "About USD 600 for the camera system",
+    "problem": "Commercial hyperspectral cameras are too expensive for a small plant lab, and Altıntar Tarım's staff measure plant growth by hand. The project explores a lower-cost way to track growth, chlorophyll and nitrogen status.",
+    "approach": "The camera is designed to pair a global-shutter monochrome sensor with M12 optics, a 300 lines/mm diffraction grating and a 500 nm long-pass filter, covering 500-950 nm. It will scan lettuce and pepper on a 1.5 m rail next to RGB cameras, run by a Raspberry Pi 5 that stores results in PostgreSQL. Spectra are to estimate chlorophyll and nitrogen status (spectral indices, PLSR), RGB images plant height and leaf area, and both are to be checked against staff measurements and lab analyses.",
+    "resultText": "About USD 600 for the whole camera system, against tens of thousands for commercial hyperspectral cameras.",
+    "images": [
+      {
+        "file": "lab-peppers.jpg",
+        "sourceUrl": "own work",
+        "alt": "Three potted pepper plants in Altıntar Tarım's plant lab, labelled BIB-T1-1 to 3",
+        "caption": "Peppers in the lab",
+        "width": 2048,
+        "height": 1536
+      },
+      {
+        "file": "lab-lettuce.jpg",
+        "sourceUrl": "own work",
+        "alt": "Three potted lettuce plants in the same lab, labelled MAR-T1-1 to 3",
+        "caption": "Lettuce in the lab",
+        "width": 2048,
+        "height": 1536
+      }
+    ],
+    "order": 4,
+    "featured": false,
+    "accent": "sage",
+    "highlights": [
+      "Designing a pushbroom hyperspectral camera from a monochrome sensor, M12 optics and a diffraction grating",
+      "Designing the rail that carries it over the plants",
+      "Designing the Raspberry Pi 5 and PostgreSQL data side and a web dashboard",
+      "Designing the spectral and RGB analysis"
+    ],
+    "galleryTitle": "Lab photos",
+    "contributionLabel": "What I'm doing",
+    "inProgress": true,
+    "resultLabel": "Cost"
+  },
+  {
+    "slug": "talkd",
+    "title": "Talkd",
+    "oneLiner": "An iOS prototype for anonymous 15-minute chats with a stranger, matched by topic.",
+    "role": "Mobile app developer",
+    "contribution": "Built the Expo/React Native app: Sign in with Apple, topic-based matching and real-time chat over Supabase, message moderation in a Supabase Edge Function, ratings and reports, in-app purchases verified server-side, and Sentry monitoring.",
+    "teamSize": null,
+    "year": 2026,
+    "duration": null,
+    "tech": [
+      "React Native",
+      "Expo",
+      "TypeScript",
+      "Supabase (Auth, Realtime, Edge Functions)",
+      "OpenAI moderation",
+      "Zustand",
+      "Sentry",
+      "Sign in with Apple",
+      "expo-iap"
+    ],
+    "live": null,
+    "repo": "https://github.com/yusufberatnegiz/Talkd",
+    "result": null,
+    "problem": "Some people cannot open up to those close to them but want to talk to a real person now, not a chatbot or a public forum. They also want no name or profile attached to what they say.",
+    "approach": "A user signs in, picks a topic such as relationships or career, chooses to talk or listen, and is matched with a stranger for a 15-minute chat. Everyone appears as Anonymous, and messages are broadcast through Supabase Realtime and cleared from the app when the session ends. Every outgoing message passes moderation in a Supabase Edge Function.",
+    "resultText": null,
+    "images": [],
+    "order": 5,
+    "featured": false,
+    "accent": "stone",
+    "highlights": [
+      "Expo/React Native app with Sign in with Apple",
+      "Topic-based matching and real-time chat over Supabase",
+      "Message moderation in a Supabase Edge Function, ratings and reports",
+      "In-app purchases verified server-side and Sentry monitoring"
+    ]
+  }
+]

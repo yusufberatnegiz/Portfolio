@@ -1,0 +1,227 @@
+@import "@fontsource-variable/schibsted-grotesk";
+
+/* Design tokens. Every component references these only. */
+:root {
+  /* The site header's height: one row, two rows on phones (Header.module.css). */
+  --header-h: 60px;
+  --bg: #100f0e;
+  --surface: #1b1a18;
+  --surface-2: #252320;
+  --ink: #eee9e0;
+  --muted: #a39d93;
+  --accent: #f2a93b;
+  --accent-alt: #5be3cf; /* cyan alternative, morning question */
+  --accent-ink: #100f0e;
+
+  /* Project hero bands; dark ink on top (AA checked). */
+  --band-amber: #eaad5e;
+  --band-clay: #ce7d60;
+  --band-grey: #d8d2c4;
+  --band-sage: #9eb484;
+  --band-steel: #88aac1;
+  --band-stone: #c7bcac;
+  --band-sand: #c9b79c;
+  --band-ink: #100f0e;
+
+  --font: "Schibsted Grotesk Variable", "Helvetica Neue", Arial, sans-serif;
+
+  /* Five type steps. */
+  --step-small: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
+  --step-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --step-lead: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
+  --step-head: clamp(2rem, 1.3rem + 3.2vw, 4rem);
+  --step-display: clamp(3.5rem, 1rem + 10vw, 11rem);
+
+  /* One spacing scale, 4/8 based. */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+  --s-10: 160px;
+
+  --margin: clamp(16px, 2.2vw, 32px);
+  --radius-panel: 24px;
+  --pill: 999px;
+  --tap: 44px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 120ms;
+  --dur: 240ms;
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--step-body);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+figure {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+a {
+  color: inherit;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* HTML pages sit above the (paused) 3D canvas, which is fixed at z-index 0. */
+main {
+  position: relative;
+  z-index: 1;
+}
+
+/* Shelf entered: the hidden intro's main lets taps through to the canvas (spines are tappable). */
+main:has(> section[inert]) {
+  pointer-events: none;
+}
+
+@media (max-width: 760px) {
+  :root {
+    --header-h: 96px;
+  }
+}
+
+/* A list row grows into its case-study band (React ViewTransition, share="band-morph"). */
+::view-transition-group(.band-morph) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* The row's text leaves at once, so the growing band never shows two lines of text over each other. */
+::view-transition-old(.band-morph) {
+  animation-duration: 150ms;
+}
+
+/* No morph under reduced motion: the OS setting, unless the site's own choice says full; or the site's choice. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"])::view-transition-group(*),
+  :root:not([data-motion="full"])::view-transition-old(*),
+  :root:not([data-motion="full"])::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+:root[data-motion="reduced"]::view-transition-group(*),
+:root[data-motion="reduced"]::view-transition-old(*),
+:root[data-motion="reduced"]::view-transition-new(*) {
+  animation: none !important;
+}
+
+/* Backgrounds (owner's decision 2026-11-29: "the backgrounds are too flat, add gradients"). Soft glows from the
+   palette's own colours, and a ribbon of thin lines (after Kokonut UI's Background Paths) that drifts into place on
+   load and stops within 5 s (WCAG 2.2.2: no motion longer than that without a pause control).
+   The ribbon is a mask over a solid colour, so its colour follows the surface it sits on. */
+@keyframes ribbon-drift {
+  from {
+    mask-position: calc(var(--ribbon-w) * 0.15) var(--ribbon-y), 0 0;
+  }
+}
+
+.ribbon::before {
+  --ribbon-w: 1600px;
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ribbon-ink, var(--ink));
+  opacity: var(--ribbon-alpha, 0.06);
+  mask:
+    url("/bg/ribbon.svg") 0 var(--ribbon-y, 50%) / var(--ribbon-w) calc(var(--ribbon-w) * 0.375) repeat-x,
+    linear-gradient(#000 calc(100% - 8rem), transparent);
+  mask-composite: intersect;
+  animation: ribbon-drift 5s cubic-bezier(0.2, 0, 0, 1) both;
+  pointer-events: none;
+}
+
+@media (width <= 47.5rem) {
+  .ribbon::before {
+    --ribbon-w: 1100px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) .ribbon::before {
+    animation: none;
+  }
+}
+
+:root[data-motion="reduced"] .ribbon::before {
+  animation: none;
+}
+
+/* Site pages (list, about, contact, 404): one amber glow, placed by each page on its main object (--glow-at). The top fades from the header's own black, so the glow never meets the header in a seam. */
+.ambient {
+  --ribbon-y: 18rem;
+  position: relative;
+  isolation: isolate;
+  background:
+    linear-gradient(var(--bg), transparent 7rem),
+    radial-gradient(var(--glow-size, 60rem 38rem) at var(--glow-at, 95% 10rem), color-mix(in oklab, var(--accent) 18%, transparent), transparent 70%),
+    var(--bg);
+}

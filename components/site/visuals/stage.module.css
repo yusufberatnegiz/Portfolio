@@ -1,0 +1,240 @@
+/* Case-study scene player: a dark instrument panel inside the project band. The art on the left (or on top on
+   phones), the steps beside it. Scenes animate only while [data-state] is set; without it they show the end frame. */
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(14rem, 0.6fr);
+  gap: var(--s-5);
+  margin: 0;
+  padding: var(--s-5);
+  border-radius: 20px;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.art {
+  position: relative;
+  align-self: center;
+  aspect-ratio: 1;
+}
+
+/* Wide screens: the scene and its controls fit the first screen under the title. */
+@media (min-width: 64.01rem) {
+  .art {
+    width: min(100%, 58svh);
+    justify-self: center;
+  }
+
+  /* A two-line project name takes height from the first screen: the scene gives it back. */
+  :global(.long-title) .art {
+    width: min(100%, 46svh);
+  }
+}
+
+.art > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The run's clock: an invisible element whose animation spans the whole scene (the player reads its time). */
+.clock {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.art[data-state] .clock {
+  animation: clock var(--total) linear both paused;
+}
+
+@keyframes clock {
+  to {
+    opacity: 1;
+  }
+}
+
+.caption {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--s-4);
+}
+
+.steps {
+  display: grid;
+  gap: var(--s-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  min-height: var(--tap);
+  padding: var(--s-1) var(--s-3);
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .steps:not([data-static]) .step:hover:not(:disabled) {
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+}
+
+.step:disabled {
+  cursor: default;
+}
+
+.step[aria-current="step"] {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.stepLabel {
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+/* Inactive steps step back; the current one carries the amber. */
+.steps:not([data-static]) .step:not([aria-current]) {
+  color: color-mix(in srgb, var(--ink) 60%, transparent);
+}
+
+.step[aria-current="step"] .stepLabel {
+  color: var(--accent);
+}
+
+/* The sentence that explains the beat leads the rail: as large as the step names, in full ink. */
+.stepDetail {
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+/* The current step's sentence: all sentences share one grid cell, so the tallest sets a fixed height. */
+.details {
+  display: grid;
+  padding: 0 var(--s-3);
+}
+
+.details > .stepDetail {
+  grid-area: 1 / 1;
+  margin: 0;
+  color: var(--ink);
+  visibility: hidden;
+}
+
+.details > .stepDetail[data-on] {
+  visibility: visible;
+}
+
+.steps[data-static] .step {
+  cursor: default;
+}
+
+.sceneTitle {
+  margin: 0 0 var(--s-2);
+  padding: 0 var(--s-3);
+  color: var(--ink);
+  font-size: var(--step-body);
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.control {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 var(--s-5);
+  border: 0;
+  border-radius: var(--pill);
+  background: var(--ink);
+  color: var(--bg);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .control:hover {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+}
+
+.control:active {
+  transform: scale(0.97);
+}
+
+.note {
+  margin: var(--s-2) 0 0;
+  color: var(--muted);
+  font-size: var(--step-small);
+}
+
+.stage :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 64rem) {
+  .stage {
+    grid-template-columns: 1fr;
+    padding: var(--s-3);
+  }
+
+  .art {
+    width: 100%;
+    max-width: 30rem;
+    justify-self: center;
+  }
+
+  /* One row of step chips; the current step's sentence below. */
+  .steps:not([data-static]) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+
+  .steps:not([data-static]) .step {
+    width: auto;
+    padding: var(--s-2) var(--s-3);
+    border: 1px solid color-mix(in srgb, var(--ink) 40%, transparent);
+    border-radius: var(--pill);
+  }
+
+  .steps:not([data-static]) .step[aria-current="step"] {
+    border-color: var(--accent);
+  }
+}
+
+/* Reduced motion: no run at all (the global 1 ms rule would still play a compressed sequence). */
+@media (prefers-reduced-motion: reduce) {
+  .art,
+  .art * {
+    animation: none !important;
+  }
+}

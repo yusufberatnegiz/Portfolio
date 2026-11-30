@@ -21,6 +21,7 @@
   --band-steel: #88aac1;
   --band-stone: #c7bcac;
   --band-sand: #c9b79c;
+  --band-lilac: #bfaed4;
   --band-ink: #100f0e;
 
   --font: "Schibsted Grotesk Variable", "Helvetica Neue", Arial, sans-serif;
@@ -179,7 +180,7 @@ main:has(> section[inert]) {
    The ribbon is a mask over a solid colour, so its colour follows the surface it sits on. */
 @keyframes ribbon-drift {
   from {
-    mask-position: calc(var(--ribbon-w) * 0.15) var(--ribbon-y), 0 0;
+    mask-position: calc(var(--ribbon-w) * 0.15) var(--ribbon-y, 50%);
   }
 }
 
@@ -189,12 +190,10 @@ main:has(> section[inert]) {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--ribbon-ink, var(--ink));
+  /* The fade sits in the fill, not in a second mask layer: WebKit draws an intersected gradient mask as a light box. */
+  background: linear-gradient(var(--ribbon-ink, var(--ink)) calc(100% - 8rem), transparent);
   opacity: var(--ribbon-alpha, 0.06);
-  mask:
-    url("/bg/ribbon.svg") 0 var(--ribbon-y, 50%) / var(--ribbon-w) calc(var(--ribbon-w) * 0.375) repeat-x,
-    linear-gradient(#000 calc(100% - 8rem), transparent);
-  mask-composite: intersect;
+  mask: url("/bg/ribbon.svg") 0 var(--ribbon-y, 50%) / var(--ribbon-w) calc(var(--ribbon-w) * 0.375) repeat-x;
   animation: ribbon-drift 5s cubic-bezier(0.2, 0, 0, 1) both;
   pointer-events: none;
 }

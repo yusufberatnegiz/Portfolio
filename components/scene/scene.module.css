@@ -140,6 +140,8 @@
   padding: 2px;
   border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
   border-radius: var(--pill);
+  /* Opaque enough that the TV's drifting disc never sits under "List" (AA on any frame). */
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
   transform: translateX(-50%);
   color: var(--ink);
   font-weight: 500;
@@ -330,6 +332,12 @@
   pointer-events: auto;
 }
 
+/* Horizontal swipes browse the covers: the browser keeps the drag instead of cancelling it as a pan. */
+.picker,
+.picker .hit {
+  touch-action: pan-y;
+}
+
 .pickerCaption {
   position: absolute;
   right: var(--margin);
@@ -364,7 +372,8 @@
   gap: var(--s-4);
 }
 
-.pickerNav button:disabled {
+.pickerNav button:disabled,
+.pickerNav button[aria-disabled="true"] {
   opacity: 0.35;
   cursor: default;
 }
@@ -439,11 +448,6 @@
   text-align: center;
 }
 
-.pickerTech {
-  margin-top: var(--s-1) !important;
-  color: var(--muted);
-}
-
 /* While the TV shows a project the shelf chrome fades out; it stays clickable (links always work). */
 .overlay[data-tv] .toggle,
 .overlay[data-tv] .controls {
@@ -454,7 +458,8 @@
 /* Bottom-right controls: quiet ghost buttons (44 px targets), so they never compete with Play. */
 .controls .round {
   border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
-  background: transparent;
+  /* The player's own buttons and display never show through the controls. */
+  background: var(--bg);
   color: var(--ink);
 }
 
@@ -845,7 +850,8 @@ body:has([role="dialog"][aria-modal="true"]) header {
   visibility: hidden;
 }
 
-.pickerNav .round:disabled {
+.pickerNav .round:disabled,
+.pickerNav .round[aria-disabled="true"] {
   border: 1px solid color-mix(in srgb, var(--ink) 40%, transparent);
   background: transparent;
   color: var(--ink);
@@ -924,7 +930,8 @@ body:has([role="dialog"][aria-modal="true"]) header {
 /* Phones: the description shows on the loaded TV too. */
 @media (max-width: 47.99rem) {
 
-  .pickerNav .round:disabled {
+  .pickerNav .round:disabled,
+  .pickerNav .round[aria-disabled="true"] {
     opacity: 0.55;
   }
 }
@@ -940,10 +947,30 @@ body:has([role="dialog"][aria-modal="true"]) header {
   outline-color: var(--ink);
 }
 
+.pickerPitch {
+  display: grid;
+}
+
+.pickerPitch > * {
+  grid-area: 1 / 1;
+  align-self: center; /* a two-line pitch sits mid-box, so the gap to Load reads the same for every CD */
+  visibility: hidden;
+  text-wrap: balance;
+}
+
+.pickerPitch > [data-current] {
+  visibility: visible;
+}
+
 @media (max-width: 47.99rem) {
 
   .pickerCaption {
-    font-size: 1rem;
+    padding: var(--s-3);
+    font-size: 0.9375rem;
+  }
+
+  .pickerCaption .primary {
+    margin-top: var(--s-3);
   }
 }
 
@@ -999,7 +1026,9 @@ body:has([role="dialog"][aria-modal="true"]) header {
   display: none;
 }
 
-@media (max-width: 47.99rem) {
+/* Narrow phones: the pill says only Play (the CD on the player and its label carry the name), so a long name
+   never pushes Play and Eject into the round controls. */
+@media (min-width: 30rem) and (max-width: 47.99rem) {
   .playShort {
     display: inline;
   }
@@ -1050,6 +1079,7 @@ body:has([data-starting]) header {
     padding: 0 var(--s-4);
     border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
     border-radius: 999px;
+    background: var(--bg);
     text-decoration: none;
   }
 }
@@ -1072,7 +1102,7 @@ body:has([data-starting]) header {
 /* Phone picker: the pager, pitch and Load stack bottom up in one column. */
 .pickerCaption .pickerNav {
   position: static;
-  margin-bottom: var(--s-3);
+  margin-bottom: var(--s-2);
 }
 
 .pickerCaption {
@@ -1081,7 +1111,9 @@ body:has([data-starting]) header {
 
 /* First / last CD: the spent arrow stays legible (muted, ringed), not a near-black ghost. */
 .pickerNav .round:disabled,
-.pickerNav .round:disabled:hover {
+.pickerNav .round:disabled:hover,
+.pickerNav .round[aria-disabled="true"],
+.pickerNav .round[aria-disabled="true"]:hover {
   border: 1px solid var(--muted); /* 7:1 on the picker black (a 30% ring was 2.6:1) */
   background: transparent;
   color: var(--muted);
@@ -1130,5 +1162,12 @@ body:has([data-starting]) header {
   .cover {
     inset: 12px;
     border-radius: 0;
+  }
+}
+
+/* The narrowest phones (320 px): Eject is its icon only (its name stays in aria-label), so it clears the round controls. */
+@media (max-width: 22.49rem) {
+  .ejectWord {
+    display: none;
   }
 }

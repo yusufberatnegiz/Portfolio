@@ -20,7 +20,7 @@ export function stripTodo(value: unknown): string | undefined {
   return kept || undefined;
 }
 
-const accents = ["amber", "clay", "grey", "sage", "steel", "stone", "sand"] as const;
+const accents = ["amber", "clay", "grey", "sage", "steel", "stone", "sand", "lilac"] as const;
 export type Accent = (typeof accents)[number];
 
 const rawProject = z.object({

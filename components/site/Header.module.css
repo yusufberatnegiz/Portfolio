@@ -139,4 +139,14 @@
   transform: rotate(180deg);
 }
 
+/* Phones in landscape: name and nav share one row, so the short screen keeps its height for the page. */
+@media (orientation: landscape) and (max-height: 30rem) {
+  .header {
+    flex-wrap: nowrap;
+  }
 
+  .nav {
+    width: auto;
+    gap: 0 var(--s-4);
+  }
+}

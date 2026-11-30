@@ -37,6 +37,7 @@ const motion =
 const fieldSize = N * CELL;
 const bottom = O + fieldSize;
 const artTop = 14;
+const legendRow = 22; // the legend takes two rows: 17 px labels do not fit four keys across
 const frame = { x: O, y: O, width: fieldSize, height: fieldSize };
 const scanDuration = P.fuse.start - P.segment.start - P.segment.settle;
 const targetTime = P.segment.start + ((goalBox.y - O) / fieldSize) * scanDuration;
@@ -81,7 +82,7 @@ export function SakaVisual() {
 
   return (
     <svg
-      viewBox={`0 ${artTop} ${VIEW} ${VIEW - artTop}`}
+      viewBox={`0 ${artTop} ${VIEW} ${VIEW - artTop + legendRow}`}
       aria-hidden="true"
       focusable="false"
       className={s.scene}
@@ -111,28 +112,32 @@ export function SakaVisual() {
         <g className={s.legendItem} style={d(P.segment.start)}>
           <rect x={O} y="17" width={CELL} height={CELL} rx="2" className={s.freeKey} />
           <rect x={O} y="17" width={CELL} height={CELL} rx="2" className={s.swatchOutline} />
-          <text x={O + 24} y="25" dominantBaseline="central">Free</text>
+          <text x={O + 24} y="25" dominantBaseline="central">Passable</text>
         </g>
         <g className={s.legendItem} style={d(P.segment.start)}>
-          <rect x="111" y="17" width={CELL} height={CELL} rx="2" className={s.blocked} />
-          <path d={hatchPath(111, 17, CELL)} className={`${s.hatch} ${s.hatchKey}`} />
-          <rect x="111" y="17" width={CELL} height={CELL} rx="2" className={s.swatchOutline} />
-          <text x="135" y="25" dominantBaseline="central">Blocked</text>
+          <rect x="167" y="17" width={CELL} height={CELL} rx="2" className={s.blocked} />
+          <path d={hatchPath(167, 17, CELL)} className={`${s.hatch} ${s.hatchKey}`} />
+          <rect x="167" y="17" width={CELL} height={CELL} rx="2" className={s.swatchOutline} />
+          <text x="191" y="25" dominantBaseline="central">Blocked</text>
         </g>
         <g className={s.legendItem} style={d(P.inflate.start)}>
-          <rect x="228" y="17" width={CELL} height={CELL} rx="2" className={s.margin} />
-          <rect x="228" y="17" width={CELL} height={CELL} rx="2" className={s.swatchOutline} />
-          <text x="252" y="25" dominantBaseline="central">Margin</text>
+          <rect x="295" y="17" width={CELL} height={CELL} rx="2" className={s.margin} />
+          <rect x="295" y="17" width={CELL} height={CELL} rx="2" className={s.swatchOutline} />
+          <text x="319" y="25" dominantBaseline="central">Margin</text>
         </g>
         <g className={s.legendItem} style={d(P.route.start)}>
-          <path d="M340 25h8" className={s.routeKey} />
-          <rect x="336" y="17" width={CELL} height={CELL} rx="2" className={s.swatchOutline} />
-          <text x="360" y="25" dominantBaseline="central">Route</text>
+          <path d="M34 47h8" className={s.routeKey} />
+          <rect x={O} y="39" width={CELL} height={CELL} rx="2" className={s.swatchOutline} />
+          <text x={O + 24} y="47" dominantBaseline="central">Route</text>
+        </g>
+        <g className={s.legendItem} style={d(targetTime)}>
+          <rect x="133" y="39" width={CELL} height={CELL} rx="2" className={s.targetBox} />
+          <text x="157" y="47" dominantBaseline="central">Helipad</text>
         </g>
       </g>
       <svg
         x={O}
-        y={O + 18}
+        y={O + 18 + legendRow}
         width={fieldSize}
         height={fieldSize}
         viewBox={`${O} ${O} ${fieldSize} ${fieldSize}`}

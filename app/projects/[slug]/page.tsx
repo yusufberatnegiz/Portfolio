@@ -29,7 +29,12 @@ export default async function ProjectPage({ params }: Props) {
   return (
     <>
       <Header />
-      <ProjectView project={project} next={next} back={<BackToShelf className={styles.back} />} />
+      <ProjectView
+        project={project}
+        next={next}
+        back={<BackToShelf className={styles.back} />}
+        end={<BackToShelf end className={styles.all} />}
+      />
     </>
   );
 }

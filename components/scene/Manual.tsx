@@ -10,7 +10,7 @@ import { timings } from "@/lib/timings";
 import { sfx } from "@/lib/audio";
 import styles from "./scene.module.css";
 
-export type ManualHandle = { open: () => void };
+export type ManualHandle = { open: () => void; close: () => void };
 
 type Page = { title: string; body: ReactNode };
 
@@ -122,6 +122,9 @@ export const Manual = forwardRef<ManualHandle, { phone: boolean; reduced: boolea
   const later = (fn: () => void, ms: number) => timers.current.push(window.setTimeout(fn, ms));
 
   useImperativeHandle(ref, () => ({
+    close() {
+      dialog.current?.close();
+    },
     open() {
       clearTimers();
       setIndex(0);

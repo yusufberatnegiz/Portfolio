@@ -52,15 +52,49 @@ export function ProjectView({
   project,
   next,
   back,
+  end,
   preview = false,
 }: {
   project: Project;
   next: Project;
   back: ReactNode;
+  /** The last row's right-hand link (default: All projects). */
+  end?: ReactNode;
   preview?: boolean;
 }) {
   const id = (s: string) => (preview ? undefined : s);
   const scene = scenes[project.slug];
+  // A project without a scene shows its own footage in the band's stage column instead.
+  const heroFootage = scene ? undefined : project.footage;
+
+  const f = project.footage;
+  const footage = f && (
+    <figure className={styles.footage}>
+      {preview ? (
+        // The TV preview shows the poster frame only.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={f.poster}
+          alt={f.alt}
+          width={f.width}
+          height={f.height}
+          className={styles.footageMedia}
+        />
+      ) : (
+        <Footage
+          src={f.src}
+          poster={f.poster}
+          width={f.width}
+          height={f.height}
+          label={f.alt}
+          className={styles.footageMedia}
+        />
+      )}
+      <figcaption className={styles.caption}>
+        {f.caption}
+      </figcaption>
+    </figure>
+  );
 
   const facts = [
     { label: "Role", value: project.role },
@@ -134,7 +168,7 @@ export function ProjectView({
               </h1>
               {back}
             </div>
-            <div className={scene ? styles.sceneGrid : styles.bandFlow}>
+            <div className={scene || heroFootage ? styles.sceneGrid : styles.bandFlow}>
               <div className={styles.intro}>
                 <p className={styles.oneLiner}>{keepWhole(project.oneLiner)}</p>
                 {bandLead && (
@@ -213,6 +247,7 @@ export function ProjectView({
                   </dl>
                 )}
               </div>
+              {heroFootage && <div className={styles.bandStage}>{footage}</div>}
               {scene && (
                 <div className={styles.bandStage}>
                   <Stage
@@ -277,7 +312,7 @@ export function ProjectView({
             </section>
           )}
 
-          {project.footage && (
+          {project.footage && !heroFootage && (
             <section
               className={styles.section}
               aria-labelledby={id("h-footage")}
@@ -285,31 +320,7 @@ export function ProjectView({
               <h2 id={id("h-footage")} className={styles.sectionTitle}>
                 Footage
               </h2>
-              <figure className={styles.footage}>
-                {preview ? (
-                  // The TV preview shows the poster frame only.
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={project.footage.poster}
-                    alt={project.footage.alt}
-                    width={project.footage.width}
-                    height={project.footage.height}
-                    className={styles.footageMedia}
-                  />
-                ) : (
-                  <Footage
-                    src={project.footage.src}
-                    poster={project.footage.poster}
-                    width={project.footage.width}
-                    height={project.footage.height}
-                    label={project.footage.alt}
-                    className={styles.footageMedia}
-                  />
-                )}
-                <figcaption className={styles.caption}>
-                  {project.footage.caption}
-                </figcaption>
-              </figure>
+              {footage}
             </section>
           )}
 
@@ -324,6 +335,9 @@ export function ProjectView({
               <div
                 className={styles.gallery}
                 data-count={project.images.length}
+                data-shots={
+                  project.images.every((i) => i.width && i.height && i.width / i.height < 0.7) || undefined
+                }
                 style={galleryColumns(project.images)}
               >
                 {project.images.map((img) => (
@@ -398,16 +412,20 @@ export function ProjectView({
                 {sections.map((s, i) => (
                   <div key={s.title}>
                     {i > 0 && <h3 className={styles.storyLabel}>{s.title}</h3>}
-                    <p
-                      className={
-                        // A short problem reads as the page's thesis; a long one stays body text.
-                        s.title === "Problem" && s.text!.length < 170
-                          ? styles.problem
-                          : styles.prose
-                      }
-                    >
-                      {keepWhole(s.text!)}
-                    </p>
+                    {/* A blank line in the content starts a new paragraph. */}
+                    {s.text!.split("\n\n").map((para) => (
+                      <p
+                        key={para}
+                        className={
+                          // A short problem reads as the page's thesis; a long one stays body text.
+                          s.title === "Problem" && s.text!.length < 170
+                            ? styles.problem
+                            : styles.prose
+                        }
+                      >
+                        {keepWhole(para)}
+                      </p>
+                    ))}
                   </div>
                 ))}
               </div>
@@ -441,9 +459,11 @@ export function ProjectView({
             <span className={styles.nextLabel}>Next up</span>
             {next.title}
           </Link>
-          <Link href="/projects" className={styles.all}>
-            All projects
-          </Link>
+          {end ?? (
+            <Link href="/projects" className={styles.all}>
+              All projects
+            </Link>
+          )}
         </nav>
       </article>
     </main>

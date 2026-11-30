@@ -3,7 +3,7 @@
   --stage: #100f0e;
   --cream: #eee9e0;
   --muted: #a39d93;
-  --free: #6b6358;
+  --free: #6e8c4f; /* passable ground: green, as in the segmentation mask */
   --margin-fill: #aba092;
   --label-size: 17px;
   font-family: var(--font);

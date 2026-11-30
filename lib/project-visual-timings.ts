@@ -13,10 +13,10 @@ export const sceneTimings = {
     total: 8.4,
     beats: [
       { label: "Survey", detail: "The drone flies lanes over the 50 by 50 m field and keeps keyframes.", at: 0 },
-      { label: "Segment", detail: "SegFormer‑B0 splits drivable from blocked ground. YOLOv8n finds the H.", at: segmentAt },
+      { label: "Segment", detail: "SegFormer‑B0 splits passable from blocked ground. YOLOv8n finds the helipad.", at: segmentAt },
       { label: "Fuse", detail: "Views merge into a grid; obstacles grow by the vehicle's footprint.", at: 3.6 },
       { label: "Plan", detail: "A* searches the free cells. A route that is not continuous is never released.", at: 4.6 },
-      { label: "Drive", detail: "The ground vehicle follows the route and stops beside the H.", at: 6.6 },
+      { label: "Drive", detail: "The ground vehicle follows the route onto the helipad.", at: 6.6 },
     ],
   },
 } satisfies Record<string, SceneTiming>;

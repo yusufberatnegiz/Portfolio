@@ -122,12 +122,13 @@ function Analysis({ layout }: { layout: keyof typeof layouts }) {
   return (
     <g className={layout === "wide" ? s.wide : s.phone}>
       <ImageCube {...cube} />
+      {/* The empty chart frame is there from the start, so the card never shows a void below the photo. */}
+      <rect {...plot} rx="8" className={s.plot} />
+      <path d={`M${left} ${crest}V${bottom}H${right}`} className={s.guide} />
       <g className={s.reveal} style={d(P.spectrum.start, P.spectrum.marker)}>
-        <rect {...plot} rx="8" className={s.plot} />
         <text x={plot.x + plot.width / 2} y={plot.y + 25} textAnchor="middle" className={s.label}>
           Typical leaf shape
         </text>
-        <path d={`M${left} ${crest}V${bottom}H${right}`} className={s.guide} />
         {ticks.map(({ x, label, align }) => (
           <g key={label}>
             <path d={`M${x} ${bottom}v5`} className={s.guide} />

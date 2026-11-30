@@ -1,7 +1,7 @@
 "use client";
 
 // Lazy 3D chunk (three, R3F, drei, GSAP, detect-gpu, Howler). Loaded only by SceneHost on "/".
-import { Component, Suspense, useEffect, useRef, useState, useSyncExternalStore, type PointerEvent, type ReactNode } from "react";
+import { Component, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
@@ -79,7 +79,7 @@ export default function Stage({ onShelf, visible }: { onShelf: boolean; visible:
   const phone = useSyncExternalStore(subscribeResize, phoneSnapshot, () => false);
   const sceneReady = useStore((s) => s.sceneReady);
   const plays = useStore((s) => s.plays);
-  const L = makeLayout(aspect, slugs.length);
+  const L = useMemo(() => makeLayout(aspect, slugs.length), [aspect]);
   const reduced = prefersReducedMotion(prefs.motion);
   const [cap, setCap] = useState<Extract<Capability, { ok: true }> | null>(null);
   const [dpr, setDpr] = useState<number | null>(null);
@@ -121,6 +121,11 @@ export default function Stage({ onShelf, visible }: { onShelf: boolean; visible:
   useEffect(() => {
     if (timelineRef.current) return;
     poseFor(useStore.getState().shelf, L);
+    // On a project page the real page shows: a resize (a phone toolbar collapsing on scroll) must not bring its TV copy back.
+    if (window.location.pathname !== "/" && rig.tv.on > 0) {
+      rig.tv.on = 0;
+      applyVeils();
+    }
     rig.invalidate();
   }, [L, cap]);
 
@@ -137,7 +142,7 @@ export default function Stage({ onShelf, visible }: { onShelf: boolean; visible:
           timelineRef.current = null;
           poseFor(before, L); // jump the interrupted animation to its end
         }
-        if (next.kind === "ejecting" && fromPageRef.current) {
+        if (next.kind === "ejecting" && fromPageRef.current && window.location.pathname === "/") {
           // Back from the page: the TV copy of the page covers the view before the canvas shows again.
           Object.assign(rig.cam, L.tvCover);
           rig.tv.on = 1;
@@ -237,7 +242,7 @@ export default function Stage({ onShelf, visible }: { onShelf: boolean; visible:
 
   const busy = isBusy(shelf);
   const inTray = traySlug(shelf);
-  const [line1, line2] = displayLines(shelf);
+  const [line1, line2] = phone && shelf.kind === "loaded" ? ["", ""] : displayLines(shelf); // phones: the Play row covers the display
   const ambience = onShelf && !reduced && (shelf.kind === "idle" || shelf.kind === "loaded");
   const tvSlug = shelf.kind === "starting" || shelf.kind === "playing" || shelf.kind === "ejecting" ? shelf.slug : null;
   const active = hoverSlug ?? focusSlug;
@@ -295,12 +300,15 @@ export default function Stage({ onShelf, visible }: { onShelf: boolean; visible:
     flyCases(0, chosen ? () => (pick(chosen), focusSoon("play")) : undefined);
     if (!chosen) focusSoon("choose");
   };
-  const browse = (i: number) => {
+  const browse = (i: number, moveFocus = false) => {
     const next = Math.max(0, Math.min(slugs.length - 1, i));
     setPickIdx(next);
     gsap.to(rig.picker, { index: next, duration: reduced ? 0 : 0.35, ease: "power2.out", onUpdate: () => rig.invalidate() });
-    focusSoon(`pick:${slugs[next]}`);
+    if (moveFocus) focusSoon(`pick:${slugs[next]}`);
   };
+  // Swipe between covers: a mostly horizontal drag of 40 px or more browses one CD.
+  const swipeFrom = useRef<{ x: number; y: number } | null>(null);
+  const swipedAt = useRef(-Infinity); // the tap that ends a swipe never loads a cover
   useEffect(() => {
     if (pickerOpen) focusSoon(`pick:${slugs[Math.round(rig.picker.index)]}`);
   }, [pickerOpen]);
@@ -312,6 +320,18 @@ export default function Stage({ onShelf, visible }: { onShelf: boolean; visible:
     header.inert = true;
     return () => void (header.inert = false);
   }, [headerAway]);
+
+  // Leaving the shelf (browser Back, a link) with the picker or the booklet open closes them at once.
+  useEffect(() => {
+    if (onShelf) return;
+    manualRef.current?.close();
+    if (!pickerOpen) return;
+    pickerTl.current?.kill();
+    for (const slug of slugs) rig.cases[slug].pick = 0;
+    rig.picker.open = 0;
+    const id = requestAnimationFrame(() => setPickerOpen(false));
+    return () => cancelAnimationFrame(id);
+  }, [onShelf, pickerOpen]);
 
   useEffect(() => {
     gsap.to(rig, { ready: shelf.kind === "loaded" ? 1 : 0, duration: 0.3, onUpdate: () => rig.invalidate() });
@@ -362,7 +382,7 @@ export default function Stage({ onShelf, visible }: { onShelf: boolean; visible:
       <div className={styles.canvas} aria-hidden="true">
         {cap && (
           <Canvas
-            dpr={dpr ?? [1, cap.quality === "mobile" ? 1.5 : 2]}
+            dpr={dpr ?? [1, cap.quality === "mobile" && !pickerOpen ? 1.5 : 2]} // the picker is nearly still: sharp covers
             frameloop={onShelf ? "demand" : "never"}
             camera={{ fov: CAMERA_FOV, near: 0.1, far: 100, position: [0, 1, 8] }}
             gl={{ antialias: true, powerPreference: "high-performance" }}
@@ -473,7 +493,8 @@ export default function Stage({ onShelf, visible }: { onShelf: boolean; visible:
                   tabIndex={-1}
                   onClick={() => (pickerOpen ? undefined : openPicker())}
                 />
-                {shelf.kind !== "loaded" && !pickerOpen && (
+                {/* Not during Play: the TV takes the screen. */}
+                {shelf.kind !== "loaded" && shelf.kind !== "starting" && shelf.kind !== "playing" && !pickerOpen && (
                   <div className={styles.playRow}>
                     <button
                       type="button"
@@ -494,6 +515,16 @@ export default function Stage({ onShelf, visible }: { onShelf: boolean; visible:
                     role="dialog"
                     aria-modal="true"
                     aria-label="Choose a CD"
+                    onPointerDown={(e) => void (swipeFrom.current = { x: e.clientX, y: e.clientY })}
+                    onPointerUp={(e) => {
+                      const from = swipeFrom.current;
+                      swipeFrom.current = null;
+                      if (!from) return;
+                      const dx = e.clientX - from.x;
+                      if (Math.abs(dx) < 40 || Math.abs(dx) <= Math.abs(e.clientY - from.y)) return;
+                      swipedAt.current = e.timeStamp;
+                      browse(pickIdx + (dx < 0 ? 1 : -1));
+                    }}
                     onKeyDown={(e) => {
                       if (e.key === "Tab") {
                         // Focus stays in the dialog: wrap between its first and last control.
@@ -505,10 +536,10 @@ export default function Stage({ onShelf, visible }: { onShelf: boolean; visible:
                         e.preventDefault();
                         return;
                       }
-                      if (e.key === "ArrowRight" || e.key === "ArrowDown") browse(pickIdx + 1);
-                      else if (e.key === "ArrowLeft" || e.key === "ArrowUp") browse(pickIdx - 1);
-                      else if (e.key === "Home") browse(0);
-                      else if (e.key === "End") browse(slugs.length - 1);
+                      if (e.key === "ArrowRight" || e.key === "ArrowDown") browse(pickIdx + 1, true);
+                      else if (e.key === "ArrowLeft" || e.key === "ArrowUp") browse(pickIdx - 1, true);
+                      else if (e.key === "Home") browse(0, true);
+                      else if (e.key === "End") browse(slugs.length - 1, true);
                       else if (e.key === "Escape") closePicker();
                       else return;
                       e.preventDefault();
@@ -516,16 +547,22 @@ export default function Stage({ onShelf, visible }: { onShelf: boolean; visible:
                   >
                     <ul className={styles.cds} aria-label="Projects">
                       {slugs.map((slug, i) => (
-                        <li key={slug}>
+                        <li key={slug} aria-hidden={i !== pickIdx || undefined}>
                           <button
                             type="button"
                             className={styles.hit}
                             ref={(el) => void (rig.buttons[`pick:${slug}`] = el)}
                             tabIndex={i === pickIdx ? 0 : -1}
-                            aria-pressed={inTray === slug}
-                            onClick={() => closePicker(slug)}
+                            onClick={(e) => {
+                              if (e.timeStamp - swipedAt.current < 500) return;
+                              if (i === pickIdx) closePicker(slug);
+                              else browse(i);
+                            }}
                           >
-                            <span className="visually-hidden">{label(slug)}</span>
+                            <span className="visually-hidden">
+                              {label(slug)}
+                              {inTray === slug ? ", in the player" : ""}
+                            </span>
                           </button>
                         </li>
                       ))}
@@ -542,7 +579,7 @@ export default function Stage({ onShelf, visible }: { onShelf: boolean; visible:
                     {/* Bottom up: pager under the cover, then the pitch, Load last (thumb zone). */}
                     <div className={styles.pickerCaption}>
                       <div className={styles.pickerNav}>
-                        <button type="button" className={styles.round} aria-label="Previous CD" disabled={pickIdx === 0} onClick={() => browse(pickIdx - 1)}>
+                        <button type="button" className={styles.round} aria-label="Previous CD" aria-disabled={pickIdx === 0 || undefined} onClick={() => pickIdx > 0 && browse(pickIdx - 1)}>
                           <ArrowIcon dir={-1} />
                         </button>
                         <span className={styles.pickerCount}>
@@ -552,14 +589,20 @@ export default function Stage({ onShelf, visible }: { onShelf: boolean; visible:
                           type="button"
                           className={styles.round}
                           aria-label="Next CD"
-                          disabled={pickIdx === slugs.length - 1}
-                          onClick={() => browse(pickIdx + 1)}
+                          aria-disabled={pickIdx === slugs.length - 1 || undefined}
+                          onClick={() => pickIdx < slugs.length - 1 && browse(pickIdx + 1)}
                         >
                           <ArrowIcon dir={1} />
                         </button>
                       </div>
-                      <p>{bySlug[slugs[pickIdx]].oneLiner}</p>
-                      <p className={styles.pickerTech}>{bySlug[slugs[pickIdx]].tech.slice(0, 3).join(" · ")}</p>
+                      {/* Every pitch shares one grid cell: the panel keeps the tallest one's height while browsing. */}
+                      <div className={styles.pickerPitch}>
+                        {slugs.map((slug, i) => (
+                          <div key={slug} aria-hidden={i !== pickIdx} data-current={i === pickIdx || undefined}>
+                            <p>{bySlug[slug].oneLiner}</p>
+                          </div>
+                        ))}
+                      </div>
                       {/* The cover already shows the name: the visible word is enough; the name stays in the accessible label. */}
                       <button type="button" className={styles.primary} aria-label={`Load ${bySlug[slugs[pickIdx]].title}`} onClick={() => closePicker(slugs[pickIdx])}>
                         Load
@@ -650,14 +693,14 @@ export default function Stage({ onShelf, visible }: { onShelf: boolean; visible:
               aria-haspopup="dialog"
               onClick={() => manualRef.current?.open()}
             >
-              <span className="visually-hidden">Liner notes: about this site</span>
+              <span className="visually-hidden">How it works: liner notes about this site</span>
             </button>
-            <div role="group" aria-label="CD player">
+            <div role="group" aria-label="CD player" aria-hidden={phone || undefined}>
               <button
                 type="button"
                 className={styles.hit}
                 ref={(el) => void (rig.buttons.start = el)}
-                tabIndex={shelf.kind === "loaded" ? -1 : undefined}
+                tabIndex={phone || shelf.kind === "loaded" ? -1 : undefined}
                 aria-disabled={shelf.kind !== "loaded" || undefined}
                 onClick={() => shelf.kind === "loaded" && dispatch({ type: "START" })}
               >
@@ -667,7 +710,7 @@ export default function Stage({ onShelf, visible }: { onShelf: boolean; visible:
                 type="button"
                 className={styles.hit}
                 ref={(el) => void (rig.buttons.eject = el)}
-                tabIndex={shelf.kind === "loaded" ? -1 : undefined}
+                tabIndex={phone || shelf.kind === "loaded" ? -1 : undefined}
                 aria-disabled={!inTray || shelf.kind === "ejecting" || undefined}
                 onClick={() => inTray && shelf.kind !== "ejecting" && dispatch({ type: "EJECT" })}
               >
@@ -766,17 +809,26 @@ function ContextWatch() {
     let lost = 0;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const fail = () => useStore.getState().dispatch({ type: "FALLBACK", reason: "context" });
+    const arm = () => {
+      if (document.hidden) document.addEventListener("visibilitychange", arm, { once: true });
+      else timer = setTimeout(fail, 3000);
+    };
     const onLost = (e: Event) => {
       e.preventDefault();
       lost += 1;
       if (lost > 1) return fail();
-      timer = setTimeout(fail, 3000);
+      arm();
     };
-    const onRestored = () => clearTimeout(timer);
+    const onRestored = () => {
+      clearTimeout(timer);
+      rig.invalidate();
+      document.removeEventListener("visibilitychange", arm);
+    };
     canvas.addEventListener("webglcontextlost", onLost);
     canvas.addEventListener("webglcontextrestored", onRestored);
     return () => {
       clearTimeout(timer);
+      document.removeEventListener("visibilitychange", arm);
       canvas.removeEventListener("webglcontextlost", onLost);
       canvas.removeEventListener("webglcontextrestored", onRestored);
     };

@@ -293,6 +293,7 @@
    without changing the line height. */
 .usedLink {
   position: relative;
+  white-space: nowrap; /* the disc never parts from its name */
   color: var(--ink);
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, var(--ink) 40%, transparent);

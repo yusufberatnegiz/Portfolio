@@ -1,6 +1,6 @@
 "use client";
 
-import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from "react";
+import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useStore } from "@/lib/store";
 import { FALLBACK_TEXT, LOAD_FAILED_TEXT, retry3D } from "@/lib/capability";
@@ -21,6 +21,14 @@ export function SceneHost() {
   // lazy() keeps a rejected import forever, so each retry gets a fresh one.
   const [Scene, setScene] = useState(() => lazy(loadScene));
   const onShelf = pathname === "/";
+
+  // The layout's one persistent client component also notes where each route was reached from (Back to projects).
+  const lastPath = useRef(pathname);
+  useEffect(() => {
+    if (lastPath.current === pathname) return;
+    useStore.getState().setFromPath(lastPath.current);
+    lastPath.current = pathname;
+  }, [pathname]);
 
   // Preload the chunk when the intro is idle. A failure here is retried by lazy() on entry.
   useEffect(() => {

@@ -42,6 +42,8 @@ type Store = {
   arrivedVia3D: boolean;
   /** The project page Start pushed (path + key in its history.state); Eject = history.back() only there. */
   shelfEntry: { path: string; key: string } | null;
+  /** The route the visitor came from by a client-side navigation (null on a fresh load). */
+  fromPath: string | null;
   /** Plays in this session; repeat plays use the shorter timings. */
   plays: number;
   shelf: ShelfState;
@@ -54,6 +56,7 @@ type Store = {
   dispatch: (e: ShelfEvent) => void;
   setArrivedVia3D: (v: boolean) => void;
   setShelfEntry: (entry: Store["shelfEntry"]) => void;
+  setFromPath: (path: string | null) => void;
   countPlay: () => void;
   setSceneReady: (v: boolean) => void;
   setLoadProgress: (p: number) => void;
@@ -64,6 +67,7 @@ export const useStore = create<Store>((set, get) => ({
   entered: false,
   arrivedVia3D: false,
   shelfEntry: null,
+  fromPath: null,
   plays: 0,
   shelf: initialShelf,
   sceneReady: false,
@@ -82,6 +86,7 @@ export const useStore = create<Store>((set, get) => ({
   dispatch: (e) => set({ shelf: shelfReducer(get().shelf, e) }),
   setArrivedVia3D: (v) => set({ arrivedVia3D: v }),
   setShelfEntry: (shelfEntry) => set({ shelfEntry }),
+  setFromPath: (fromPath) => set({ fromPath }),
   countPlay: () => set({ plays: get().plays + 1 }),
   setSceneReady: (sceneReady) => set({ sceneReady }),
   setLoadProgress: (loadProgress) => set({ loadProgress }),

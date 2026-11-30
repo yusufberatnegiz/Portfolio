@@ -325,7 +325,7 @@
 /* Labels stay quiet: the content under them is the point. */
 .sectionTitle {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--s-2);
   align-self: start;
   padding-top: 0.35em;
@@ -337,8 +337,10 @@
 }
 
 .sectionTitle::before {
+  flex: none;
   width: 0.6rem;
   height: 0.6rem;
+  margin-top: 0.3em;
   border-radius: 2px;
   background: var(--band);
   content: "";
@@ -362,6 +364,10 @@
 
 .prose {
   max-width: 62ch;
+}
+
+.prose + .prose {
+  margin-top: 0.8em;
 }
 
 /* Evidence first: the result in large type, then screenshots uncropped with their space reserved. */
@@ -472,6 +478,11 @@
   font-size: var(--step-small);
 }
 
+/* Footage in the band (no scene): the caption is set in the band's dark ink. */
+.bandStage .caption {
+  color: var(--band-ink);
+}
+
 /* Problem, then approach under its own small label. */
 .story {
   display: grid;
@@ -546,6 +557,9 @@
 .all {
   display: flex;
   align-items: center;
+  border: 0; /* also the end-of-page Eject button */
+  font: inherit;
+  cursor: pointer;
   min-height: var(--tap);
   padding: 0 var(--s-7);
   background: var(--surface);
@@ -637,6 +651,28 @@
   .band::before {
     mask-position: right -3rem top -1rem;
     mask-size: 17rem 17rem;
+  }
+
+  /* The large icon runs behind the title and pitch: a halo in the band colour keeps its strokes off the letters,
+     and the back control is filled so the icon never shows inside it. */
+  .band .title,
+  .band .oneLiner {
+    text-shadow: 0 0 0.25em var(--band), 0 0 0.5em var(--band);
+  }
+
+  .bandTop .back {
+    background: var(--band);
+  }
+
+  /* A narrow (portrait) figure takes the full column instead of leaving a gap at its side. */
+  .gallery > .figure {
+    flex-basis: 100%;
+    max-width: none !important;
+  }
+
+  /* Phone screenshots only: two per row, so four app screens are not four screens of scrolling. */
+  .gallery[data-shots] > .figure {
+    flex: 1 1 calc(50% - var(--s-4) / 2) !important; /* beats the inline flex from ProjectView */
   }
 
   .body > * {

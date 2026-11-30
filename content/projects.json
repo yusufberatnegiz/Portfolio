@@ -65,10 +65,11 @@
   },
   {
     "slug": "teknofest-saka",
-    "title": "TEKNOFEST S.A.K.A",
-    "oneLiner": "Perception, mapping and a Unity test bench for a drone that finds a safe route for a ground vehicle in a disaster area.",
+    "title": "UAV and UGV Autonomous Rescue",
+    "spineTitle": "UAV-UGV Rescue",
+    "oneLiner": "Perception and route planning for a fixed-wing drone that maps a disaster area and guides a ground vehicle to a landing target.",
     "role": "Computer vision and autonomy developer",
-    "contribution": "Built the Unity simulation: synthetic labelled aerial data, a closed-loop test bench and a live mode that runs the Python flight programs against ArduPilot SITL. Trained SegFormer-B0 for traversability and YOLOv8n for the landing target, and turned their output into a 2D occupancy grid and route for the ground vehicle.",
+    "contribution": "Trained the segmentation and target detection models, wrote the mapping and route planning, and wrote the onboard programs for the drone, the ground vehicle and the ground station, including the radio link between them.",
     "teamSize": null,
     "year": 2026,
     "duration": null,
@@ -78,34 +79,50 @@
       "SegFormer-B0",
       "YOLOv8n",
       "OpenCV",
-      "Unity (C#)",
-      "ONNX / Unity Inference",
-      "ArduPilot SITL",
-      "MAVLink",
-      "Jetson Orin Nano"
+      "ONNX Runtime",
+      "ArduPilot",
+      "pymavlink",
+      "Jetson Orin Nano",
+      "Pixhawk 6C"
     ],
     "live": null,
     "repo": "private",
-    "result": "27/27 safe routes in simulation",
-    "problem": "In the TEKNOFEST autonomous systems competition, a fixed-wing drone surveys a 50 by 50 m disaster area, finds a landing target and must hand a ground vehicle a safe route through rubble. Only one of three corridors is open, and no marker shows which.",
-    "approach": "The drone's frames are segmented into drivable and blocked ground (SegFormer-B0) and searched for the target (YOLOv8n). Results from several views are fused into a 1 m grid, obstacles are inflated by the vehicle's footprint and A* plans the route; a route that is not continuous through free space is never released. The same pipeline is mirrored in Python for the onboard computer, and a parity tool confirms the two agree on 162 of 162 cases.",
-    "resultText": "In simulation, 27 of 27 seeded test fields got a safe route, with no wrong routes; route ends were a median 0.38 m from the target. 93 Unity EditMode tests cover the planner, fusion and MAVLink encoding.",
+    "result": "Through to the TEKNOFEST final with team S.A.K.A",
+    "problem": "In the TEKNOFEST Advanced Autonomous Systems Design and Operation Competition, where I compete with team S.A.K.A, a fixed-wing drone, launched from a catapult, must survey a 50 by 50 m disaster area inside a 300 by 300 m flight zone, find a 2 by 2 m red H target and hand a ground vehicle a safe route through rubble. Only one of three corridors is open and nothing marks which, and the vehicle must drive the route on its own after the drone lands by parachute.",
+    "approach": "The drone is a twin-boom fixed wing with a 2.1 m wingspan. It carries a Pixhawk 6C, a Jetson Orin Nano and a global shutter camera looking straight down, and surveys at 35 m in parallel lanes.\n\nOn the Jetson, SegFormer-B0 splits each frame into drivable ground and obstacles taller than about 10 cm, and YOLOv8n with a small verifier finds the H. Frames are fused into a 1 m map in which unknown ground stays blocked; obstacles are inflated by the vehicle's size, A* plans the route, and the route stops just short of the target if the last metre is not clear.\n\nThe ground vehicle is a 3D-printed four-wheel rover with its own Pixhawk, Jetson and LiDAR. The route reaches it over a signed, acknowledged link, through the ground station or directly as a backup; it loads the route into ArduPilot and stops when its LiDAR sees something in the way.",
+    "resultText": "Team S.A.K.A passed the semi-final field test in Adıyaman, where the live segmentation ran from the ground station, and is through to the TEKNOFEST final. The live segmentation model reached 92.8% mIoU on 510 held-out simulated images of the final field and 86.5% on a field layout it had never seen; at the live 0.92 threshold only 0.2 to 0.8% of obstacle pixels are marked drivable. The live target detector reached 99.5% mAP@50 on 929 held-out test images and 99.4% on the unseen field. In a full simulated mission, with the onboard programs on one computer, Unity on another and ArduPilot driving the vehicle, the ground vehicle stopped 0.19 m from the target. The link delivered a 600-point route intact with 30% packet loss. Flight and driving on the real hardware are the next step.",
     "images": [
       {
-        "file": "01_live_keyframe_nadir.jpg",
+        "file": "course-walls.jpg",
         "sourceUrl": "own work",
-        "alt": "Simulated top-down drone frame of the disaster field: rubble corridors around the H landing target",
-        "width": 1920,
-        "height": 1200,
-        "caption": "Drone frame from the Unity field"
+        "alt": "The semi-final course on a stadium pitch: collapsed concrete-block walls and rubble on gravel, with the competition banner and flags behind",
+        "width": 1126,
+        "height": 2000,
+        "caption": "The semi-final course: block walls and rubble the drone has to map"
+      },
+      {
+        "file": "semi-final-flight.jpg",
+        "sourceUrl": "TEKNOFEST live broadcast",
+        "alt": "Yusuf flies the semi-final run with a handheld controller on the stadium pitch while TEKNOFEST officials in hard hats watch",
+        "width": 1678,
+        "height": 805,
+        "caption": "Flying the semi-final run, watched by the competition officials (TEKNOFEST live broadcast still)"
+      },
+      {
+        "file": "broadcast-interview.jpg",
+        "sourceUrl": "TEKNOFEST live broadcast",
+        "alt": "Yusuf explaining the system into a TEKNOFEST microphone on the competition field",
+        "width": 1004,
+        "height": 944,
+        "caption": "Explaining the system on the TEKNOFEST live broadcast (still)"
       },
       {
         "file": "03b_segmentation_overlay.jpg",
         "sourceUrl": "own work",
-        "alt": "Segmentation overlay: drivable ground in green, obstacles in red, the target marked",
+        "alt": "Segmentation overlay on a simulated drone frame: drivable ground in green, obstacles in red, the target marked",
         "width": 1920,
         "height": 1200,
-        "caption": "Segmentation: drivable ground and obstacles"
+        "caption": "Segmentation on a simulated frame: drivable ground and obstacles"
       },
       {
         "file": "05_planning_grid_route.png",
@@ -113,33 +130,97 @@
         "alt": "Occupancy grid with free cells in white and the planned route in cyan",
         "width": 1000,
         "height": 1000,
-        "caption": "Occupancy grid and planned route"
+        "caption": "Fused map and planned route (simulation)"
       }
     ],
     "order": 2,
     "featured": true,
     "accent": "clay",
     "highlights": [
-      "Unity simulation: synthetic labelled aerial data, a closed-loop test bench and a live mode that runs the Python flight programs against ArduPilot SITL",
-      "Trained SegFormer-B0 for traversability and YOLOv8n for the landing target",
-      "Turned their output into a 2D occupancy grid and route for the ground vehicle"
+      "Trained SegFormer-B0 to separate drivable ground from obstacles and YOLOv8n to find the H landing target, with a second check that rejects look-alikes",
+      "Fused many survey frames into a 1 m map where a cell becomes drivable only after independent views agree, then planned the route with A*",
+      "Wrote the onboard programs: the drone plans and sends the route, the ground vehicle loads it into ArduPilot and stops for obstacles it sees with LiDAR",
+      "Built a link with checksums, signed packets, acknowledgements and a backup path, so a route is never driven unless it arrived intact and the drone has landed"
     ],
     "stats": [
       {
-        "value": "79.5%",
-        "label": "Segmentation mIoU, SegFormer-B0 (first dataset)"
+        "value": "92.8%",
+        "label": "Segmentation mIoU, SegFormer-B0 (510 held-out simulated final-field images)"
       },
       {
-        "value": "98.5%",
-        "label": "Target detection mAP@50, YOLOv8n"
+        "value": "99.5%",
+        "label": "Target detection mAP@50, YOLOv8n (929 held-out images)"
       },
       {
         "value": "0.19 m",
-        "label": "Stop distance from the target, single live SITL run"
+        "label": "Stop distance from the target, full simulated mission"
+      },
+      {
+        "value": "30%",
+        "label": "Packet loss the route link survived intact"
+      }
+    ],
+    "galleryTitle": "From the competition and the simulation"
+  },
+  {
+    "slug": "saka-simulation",
+    "title": "Rescue Mission Simulator",
+    "spineTitle": "Mission Simulator",
+    "oneLiner": "A Unity test bench that flies the drone over seeded disaster fields and runs the real flight software against ArduPilot.",
+    "role": "Simulation and test developer",
+    "contribution": "I built the mission simulation in Unity: a fixed-wing flight model with catapult launch and parachute landing, a car-like ground vehicle model, a seeded field generator that renders labelled training images, a closed-loop test bench scored against ground truth, and a live mode that connects the onboard flight programs and ArduPilot SITL to the simulated world. I also patched ArduPilot's plane simulator with the aircraft's launch rail and parachute, and wrote the unit tests and a Python port of the planning rules for the onboard computer.",
+    "contributionLabel": "What I built",
+    "highlights": [
+      "Flight model: point-mass fixed wing with lift, drag, power-limited thrust, bank and roll-rate limits, wind, a catapult rail and parachute descent, stepped every 5 ms",
+      "Ground vehicle: car-like steering that follows the route with pure pursuit, with optional command delay, servo rate, braking limits and understeer",
+      "Field generator: 6,110 labelled 1920 x 1200 frames from 1,222 seeded scenes, with drivable masks, height maps, target labels and camera pose",
+      "Test bench: seeded fields scored against ground truth, plus 93 unit test cases for planning, fusion, landing, vehicle tracking and MAVLink",
+      "Live mode: the onboard Python programs and ArduRover SITL drive inside the Unity world over real network links, with a simulated 360 degree LiDAR"
+    ],
+    "teamSize": null,
+    "year": 2026,
+    "duration": null,
+    "tech": [
+      "Unity (C#, HDRP)",
+      "Unity Inference (ONNX)",
+      "NUnit",
+      "ArduPilot SITL",
+      "MAVLink",
+      "Python",
+      "NumPy"
+    ],
+    "live": null,
+    "repo": "private",
+    "result": "27/27 safe routes on seeded test fields",
+    "problem": "The drone and ground vehicle for team S.A.K.A's TEKNOFEST disaster mission were still being built, and the perception models needed labelled aerial images of a field nobody had seen yet. Testing the whole chain needed a world that could be regenerated from a seed, scored against ground truth and connected to the real flight software.",
+    "approach": "Each seed lays out a 50 by 50 m rubble field with three corridors, two of them closed by physical barriers, and nothing in the images says which one is open.\n\nThe drone takes off from a catapult, flies a survey at 35 m and lands under a parachute, using a flight model with lift, drag, thrust and wind rather than a scripted path. Labels come from object type and a 10 cm height rule, and ground truth is used only to score results, never by the perception or the planner.\n\nIn live mode the simulation sends camera frames and MAVLink telemetry to the onboard programs on a second computer, while ArduPilot's rover simulator drives the ground vehicle and a raycast LiDAR feeds its obstacle sensor.",
+    "resultText": "On the bench, 27/27 seeded fields got a safe route with no wrong routes, ending a median 0.38 m from the target. Every run is scored against ground truth, including any cells still wrongly marked free. The generator produced 6,110 labelled frames; trained partly on them, the live segmentation model reached 92.8% mIoU on held-out final-field images. 93 unit test cases pass, and the Python port of the planning rules matches the simulation on 162/162 recorded bench runs. In a live run with ArduPilot SITL the ground vehicle stopped 0.19 m from the target. Other live runs showed that the simulated rover's braking is not realistic, so stop distances must be measured on the real vehicle.",
+    "stats": [
+      {
+        "value": "27/27",
+        "label": "Safe routes on seeded test fields"
+      },
+      {
+        "value": "6,110",
+        "label": "Labelled frames from the field generator"
+      },
+      {
+        "value": "93",
+        "label": "Unit test cases"
       },
       {
         "value": "162/162",
-        "label": "Unity and Python parity cases"
+        "label": "Python and Unity planner parity on bench runs"
+      }
+    ],
+    "images": [
+      {
+        "file": "01_live_keyframe_nadir.jpg",
+        "sourceUrl": "own work",
+        "alt": "Simulated top-down drone frame of the disaster field: rubble corridors around the H landing target",
+        "width": 1920,
+        "height": 1200,
+        "caption": "Survey frame at 35 m from the Unity field"
       }
     ],
     "galleryTitle": "Simulation frames",
@@ -150,7 +231,10 @@
       "height": 540,
       "caption": "Unity simulation (v1): the drone's survey flight over the field and its parachute descent to the landing pad, 1.5x speed",
       "alt": "Unity simulation: a fixed-wing drone flies over a sand field ringed with rubble, then descends under a parachute onto a blue landing pad"
-    }
+    },
+    "order": 3,
+    "featured": true,
+    "accent": "lilac"
   },
   {
     "slug": "exai",
@@ -189,7 +273,7 @@
         "caption": "Exai home page"
       }
     ],
-    "order": 3,
+    "order": 4,
     "featured": true,
     "accent": "steel",
     "highlights": [
@@ -242,7 +326,7 @@
         "height": 1536
       }
     ],
-    "order": 4,
+    "order": 5,
     "featured": false,
     "accent": "sage",
     "highlights": [
@@ -282,8 +366,41 @@
     "problem": "Some people cannot open up to those close to them but want to talk to a real person now, not a chatbot or a public forum. They also want no name or profile attached to what they say.",
     "approach": "A user signs in, picks a topic such as relationships or career, chooses to talk or listen, and is matched with a stranger for a 15-minute chat. Everyone appears as Anonymous, and messages are broadcast through Supabase Realtime and cleared from the app when the session ends. Every outgoing message passes moderation in a Supabase Edge Function.",
     "resultText": null,
-    "images": [],
-    "order": 5,
+    "images": [
+      {
+        "file": "talkd-talk.png",
+        "sourceUrl": "own work",
+        "alt": "Talkd home screen: six topic cards (Mental Health, Relationships, Career & Decisions, Late-Night, General Advice, Anything) and a Go on duty button",
+        "width": 1179,
+        "height": 2391,
+        "caption": "Talk: pick a topic"
+      },
+      {
+        "file": "talkd-matching.png",
+        "sourceUrl": "own work",
+        "alt": "Matching screen for Mental Health: looking for someone, usually under 60 seconds, and a note that neither person will know who the other is",
+        "width": 1179,
+        "height": 2391,
+        "caption": "Matching with a stranger"
+      },
+      {
+        "file": "talkd-on-duty.png",
+        "sourceUrl": "own work",
+        "alt": "Listener screen: off duty, ready when you are, with a Go on duty button and the topics to listen in",
+        "width": 1179,
+        "height": 2391,
+        "caption": "Listen: go on duty"
+      },
+      {
+        "file": "talkd-activity.png",
+        "sourceUrl": "own work",
+        "alt": "Session activity for the last 30 days: sessions, average rating and anonymous feedback by topic (test account)",
+        "width": 1179,
+        "height": 2391,
+        "caption": "Past sessions and anonymous ratings"
+      }
+    ],
+    "order": 6,
     "featured": false,
     "accent": "stone",
     "highlights": [

@@ -197,12 +197,9 @@ export const surveyLanes = (() => {
   });
 })();
 
-// Use the nearest cell on the left of the detection box with room for the whole vehicle.
+// The route runs all the way to the helipad: it ends on the H's own cell, inside the detection box.
 const vehicleRadius = Math.hypot(9, 9) * vehicleScale;
-const stopDistance = 1 + vehicleRadius + 4;
-const stopX = goalBox.x - goalBox.halfSize - stopDistance;
-const stop = { c: Math.floor((stopX - O - CELL / 2) / CELL), r: GOAL.r };
-export const { path: route } = astar(stop);
+export const { path: route } = astar(GOAL);
 export const ugvSamples = polySamples(
   route.map((p) => ({ x: cx(p.c), y: cy(p.r) })),
   60,

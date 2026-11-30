@@ -22,7 +22,7 @@ const shots: Shot[] = [
     label: "Receipt photo in",
     target: { x: 589, y: 51, width: 55, height: 34 },
     wide: { x: 585, y: 34, width: 156 },
-    phone: { x: 585, y: 2, width: 156 },
+    phone: { x: 588, y: 2, width: 156 }, // starts past the neighbouring control
   },
   {
     label: "Unreadable fields left blank",

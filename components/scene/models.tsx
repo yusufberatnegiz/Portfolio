@@ -1433,7 +1433,7 @@ function glassStreak() {
   return t;
 }
 
-const LOGO_COLOURS = ["amber", "clay", "steel", "sage", "stone", "sand", "grey"] as const;
+const LOGO_COLOURS = ["amber", "clay", "lilac", "steel", "sage", "stone", "sand", "grey"] as const;
 // Lit pixels, not a sticker: soft-edged disc with scanlines and a brighter core, tinted by the material colour.
 const logoMat = new MeshBasicMaterial({ map: logoTexture(), color: "#eaad5e", transparent: true, depthWrite: false, toneMapped: false });
 const logoGlowMat = new MeshBasicMaterial({

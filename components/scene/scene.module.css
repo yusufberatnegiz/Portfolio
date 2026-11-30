@@ -1159,14 +1159,34 @@ body:has([data-starting]) header {
     overflow: hidden;
   }
 
+  /* One narrow page holds a whole spread's text: taller (as far as the screen allows), tighter type and margins. */
+  .book[data-single] .page {
+    height: clamp(25rem, calc(100svh - 10rem), 28rem); /* no more paper than the longest page needs */
+    padding: var(--s-5) var(--s-5) calc(var(--s-7) + var(--s-2));
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  .book[data-single] .folio {
+    right: var(--s-5);
+    bottom: var(--s-3);
+  }
+
   .cover {
     inset: 12px;
     border-radius: 0;
   }
 }
 
-/* The narrowest phones (320 px): Eject is its icon only (its name stays in aria-label), so it clears the round controls. */
+/* The narrowest phones (320 px): Eject is its icon only (its name stays in aria-label), so it clears the round controls.
+   The booklet page sets a little smaller so the longest page clears the folio. */
 @media (max-width: 22.49rem) {
+  .book[data-single] .page {
+    height: clamp(26.5rem, calc(100svh - 8rem), 28rem);
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
   .ejectWord {
     display: none;
   }

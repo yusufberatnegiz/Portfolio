@@ -46,9 +46,21 @@ export default function ContactPage() {
     <>
       <Header />
       <main id="main" className={`${styles.main} ambient`}>
-        <p className={ui.label}>Contact</p>
-        <h1 className={ui.pageTitle}>Write to me</h1>
-        <p className={styles.lead}>Based in {cv.location}.</p>
+        <div className={styles.intro}>
+          <div>
+            <p className={ui.label}>Contact</p>
+            <h1 className={ui.pageTitle}>Write to me</h1>
+            <p className={styles.lead}>Based in {cv.location}.</p>
+          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/contact/memoji.png"
+            alt="My Memoji making a call-me gesture"
+            width={493}
+            height={440}
+            className={styles.memoji}
+          />
+        </div>
 
         <div className={styles.emailRow}>
           <a href={`mailto:${email}`} className={styles.email}>

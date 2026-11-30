@@ -920,8 +920,15 @@ export function OverlaySync() {
       tvGlass.updateWorldMatrix(true, false);
       box.setFromObject(tvGlass);
       const c = corner.set(box.min.x, box.max.y, box.max.z).project(camera);
-      const y = ((1 - c.y) / 2) * size.height - topBlock.offsetHeight - 36;
-      topBlock.style.transform = `translate(-50%, ${Math.max(64, y)}px)`;
+      const tvTop = ((1 - c.y) / 2) * size.height;
+      if (size.width < 768) {
+        // Phones: centred in the gap between the two-row header and the TV.
+        const header = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
+        const y = Math.max(header - 6, (header + tvTop - topBlock.offsetHeight) / 2); // short screens: into the header's bottom padding
+        topBlock.style.transform = `translate(-50%, ${y}px)`;
+      } else {
+        topBlock.style.transform = `translate(-50%, ${Math.max(64, tvTop - topBlock.offsetHeight - 36)}px)`;
+      }
     }
     // Desktop row under the TV, aligned to the screen's edges: the project index, or the loaded project with Play / Eject.
     if (tvGlass && rig.playRowEl) {

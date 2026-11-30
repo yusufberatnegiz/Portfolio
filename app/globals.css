@@ -22,6 +22,7 @@
   --band-stone: #c7bcac;
   --band-sand: #c9b79c;
   --band-lilac: #bfaed4;
+  --band-graphite: #7f7c77; /* dark grey, still 4.6:1 with the band ink */
   --band-ink: #100f0e;
 
   --font: "Schibsted Grotesk Variable", "Helvetica Neue", Arial, sans-serif;

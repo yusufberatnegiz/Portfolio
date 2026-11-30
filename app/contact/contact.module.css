@@ -9,6 +9,26 @@
   padding: var(--s-7) var(--margin) var(--s-8);
 }
 
+/* Title block with the Memoji beside it (transparent PNG, no frame). */
+.intro {
+  display: flex;
+  align-items: flex-end; /* the bust's cut edge sits on the block's foot */
+  justify-content: space-between;
+  gap: var(--s-5);
+}
+
+.intro > div {
+  display: grid;
+  gap: var(--s-6);
+  align-content: start;
+}
+
+.memoji {
+  flex: none;
+  width: clamp(7.5rem, 26vw, 13rem); /* never taller than the title block */
+  height: auto;
+}
+
 .lead {
   max-width: 40ch;
   color: var(--muted);

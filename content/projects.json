@@ -409,5 +409,71 @@
       "Message moderation in a Supabase Edge Function, ratings and reports",
       "In-app purchases verified server-side and Sentry monitoring"
     ]
+  },
+  {
+    "slug": "noovoy-ai",
+    "title": "NOOVOY AI",
+    "oneLiner": "The bilingual product site for NOOVOY AI, eight AI agents that guide employees and HR, built for an R&D pilot.",
+    "role": "Web developer",
+    "contribution": "Built the Next.js site in Turkish and English: a home page with a sample agent conversation, a page for each of the eight agents, and pages for the platform, principles, pricing, team, security and privacy. Light and dark themes, a cookie choice that keeps to essential cookies, and the Vercel deployment.",
+    "teamSize": null,
+    "year": 2026,
+    "duration": null,
+    "tech": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Vercel"
+    ],
+    "live": "https://noovoy-ai.vercel.app",
+    "repo": "https://github.com/yusufberatnegiz/NIRENE",
+    "result": null,
+    "problem": "INNOSU R&D needed one place where companies considering a pilot can understand an ecosystem of eight HR agents, and see plainly what the agents will not do: no monitoring, no scoring, no decisions about people.",
+    "approach": "Each agent has its own page with its use case and an honest status: only the Onboarding Agent is in the pilot, the other seven are marked early access. The home page shows a sample conversation in which every answer cites the approved document it came from, and a question with no source is passed to HR. Targets are labelled as targets, not results, and the pilot steps and what a company provides are spelled out.",
+    "resultText": null,
+    "footage": {
+      "file": "noovoy-site.mp4",
+      "poster": "noovoy-site-poster.jpg",
+      "width": 960,
+      "height": 540,
+      "caption": "The live site (English version): the sample agent conversation, then the agent ecosystem",
+      "alt": "Screen recording of the NOOVOY AI home page: the headline, a sample agent conversation citing company documents, then the eight-agent section"
+    },
+    "images": [
+      {
+        "file": "noovoy-home.jpg",
+        "sourceUrl": "https://noovoy-ai.vercel.app/en",
+        "alt": "NOOVOY AI home page: the headline AI agents for every stage of the employee journey, above a sample agent conversation with cited sources and a journey panel",
+        "width": 2160,
+        "height": 1350,
+        "caption": "Home: a sample conversation where every answer cites its source"
+      },
+      {
+        "file": "noovoy-agents.jpg",
+        "sourceUrl": "https://noovoy-ai.vercel.app/en/agents",
+        "alt": "Agents page: NERINE, the Onboarding Agent, marked In pilot, beside agent cards marked Early access",
+        "width": 2160,
+        "height": 1350,
+        "caption": "Agents: one in pilot, the rest marked early access"
+      },
+      {
+        "file": "noovoy-principles.jpg",
+        "sourceUrl": "https://noovoy-ai.vercel.app/en/principles",
+        "alt": "Principles page: what the agents do, such as answering from approved documents, and what they do not, such as monitoring or scoring employees",
+        "width": 2160,
+        "height": 1350,
+        "caption": "Principles: what the agents do and do not do"
+      }
+    ],
+    "order": 7,
+    "featured": false,
+    "accent": "graphite",
+    "highlights": [
+      "Next.js site in Turkish and English, light and dark themes",
+      "A page per agent with an honest pilot or early-access status",
+      "Sample agent conversation with cited sources on the home page",
+      "Essential-cookies-only consent and the Vercel deployment"
+    ]
   }
 ]

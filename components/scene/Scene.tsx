@@ -469,7 +469,7 @@ export default function Stage({ onShelf, visible }: { onShelf: boolean; visible:
       <div className={styles.overlay} inert={!onShelf || !sceneReady} data-tv={shelf.kind === "starting" || shelf.kind === "playing" || undefined}
         data-starting={shelf.kind === "starting" || undefined}
       >
-        <div className={styles.topBlock} ref={(el) => void (rig.topBlockEl = phone ? null : el)}>
+        <div className={styles.topBlock} ref={(el) => void (rig.topBlockEl = el)}>
         <nav className={styles.toggle} aria-label="View">
           <Link href="/" aria-current="page" onClick={(e) => e.preventDefault()}>
             Shelf

@@ -26,7 +26,8 @@ let enabled = true;
 // Nothing loads until unlock() has run (user gesture) while enabled. For silent mode call setEnabled(false) before unlock().
 function ensure(): Howl | null {
   if (!unlocked || !enabled) return null;
-  howl ??= new Howl({ src: ["/audio/sfx.webm", "/audio/sfx.mp3"], sprite: SPRITE });
+  // mp3 only: Howler tests "webm" as Vorbis, but the webm holds Opus, and Safari can pick it and decode it badly on phones.
+  howl ??= new Howl({ src: ["/audio/sfx.mp3"], sprite: SPRITE });
   return howl;
 }
 

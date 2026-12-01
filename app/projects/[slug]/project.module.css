@@ -119,14 +119,6 @@
   grid-area: stage;
 }
 
-/* Wide screens: the scene stays in view while the longer copy column scrolls past it. */
-@media (min-width: 64.01rem) {
-  .bandStage {
-    position: sticky;
-    top: var(--s-5);
-  }
-}
-
 @media (max-width: 64rem) {
   .sceneGrid {
     grid-template-columns: 1fr;

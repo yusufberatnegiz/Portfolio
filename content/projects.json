@@ -4,7 +4,7 @@
     "title": "Accountie",
     "oneLiner": "Turns receipt photos into reviewable journal entries for Turkish accountants who use Luca.",
     "role": "Full-stack developer",
-    "contribution": "Built the web app: receipt reading with Claude, the journal-entry rules, review and approval, and a Chrome extension that imports client firms from Luca and is built to fill approved entries into it. Added credit-based billing, request rate limits, Sentry monitoring and the Vercel deployment.",
+    "contribution": "Built the web app: receipt reading with Claude, the journal-entry rules, review and approval, and a Chrome extension that imports client firms from Luca and writes approved entries into it. Added credit-based billing, request rate limits, Sentry monitoring and the Vercel deployment.",
     "teamSize": null,
     "year": 2026,
     "duration": null,
@@ -14,7 +14,6 @@
       "Supabase (PostgreSQL)",
       "Drizzle ORM",
       "Claude (vision LLM)",
-      "ExcelJS",
       "Chrome extension",
       "Sentry",
       "Cloudflare Turnstile",
@@ -25,7 +24,7 @@
     "repo": "https://github.com/yusufberatnegiz/Accountie",
     "result": null,
     "problem": "Turkish accounting offices type receipt, invoice and Z-report data into the Luca accounting software by hand.",
-    "approach": "A phone photo of a receipt is read by a vision LLM (Claude), which extracts seller, tax number, date, VAT per rate, total and payment type; unreadable fields stay empty and flagged. Account codes come from a rule table, not the model, and amounts are computed in integer kuruş, so debits must equal credits before approval. Approved entries are exported to an Excel file for Luca's Excel import screen (its column layout is not yet checked against Luca's template), and the extension is built to fill them in directly.",
+    "approach": "A phone photo of a receipt is read by a vision LLM (Claude), which extracts seller, tax number, date, VAT per rate, total and payment type; unreadable fields stay empty and flagged. Account codes come from a rule table, not the model, and amounts are computed in integer kuruş, so debits must equal credits before approval. Approved entries go into Luca through the Chrome extension, which writes them in directly.",
     "resultText": "Deployed at accountie.app with credit-based billing.",
     "images": [
       {
@@ -58,7 +57,7 @@
     "accent": "amber",
     "highlights": [
       "Receipt reading with Claude, journal-entry rules, review and approval",
-      "Chrome extension that imports client firms from Luca and is built to fill approved entries",
+      "Chrome extension that imports client firms from Luca and writes approved entries into it",
       "Credit-based billing, request rate limits and Sentry monitoring",
       "Vercel deployment"
     ]

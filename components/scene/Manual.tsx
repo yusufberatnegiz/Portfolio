@@ -133,7 +133,9 @@ export const Manual = forwardRef<ManualHandle, { phone: boolean; reduced: boolea
       if (!reduced) {
         setOpening(true);
         sfx.page();
-        later(() => setOpening(false), timings.manual.open);
+        // Ends on the cover's animationend: a busy 3D frame can hold the animation's start, and a fixed timer then cut
+        // the swing short and left the cover shut. The timer is only a fallback if the animation never runs.
+        later(() => setOpening(false), timings.manual.open * 3);
       }
     },
   }));
@@ -236,7 +238,7 @@ export const Manual = forwardRef<ManualHandle, { phone: boolean; reduced: boolea
             </div>
           </div>
         )}
-        <div className={styles.cover} aria-hidden="true">
+        <div className={styles.cover} aria-hidden="true" onAnimationEnd={() => setOpening(false)}>
           <span className={styles.coverDisc} />
           <span className={styles.coverSub}>How this site works</span>
           <span className={styles.coverTitle}>Liner notes</span>

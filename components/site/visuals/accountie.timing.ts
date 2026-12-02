@@ -13,7 +13,7 @@ export const timing = {
     { label: "Read", detail: "Claude extracts receipt fields and leaves unreadable values blank for review.", at: read },
     { label: "Rules", detail: "A rule table assigns the account codes.", at: rules },
     { label: "Balance", detail: "Entries are checked; only balanced ones (debits equal credits, in integer kuruş) can be approved.", at: balance },
-    { label: "Export", detail: "Approved entries export to an Excel file for Luca's Excel import screen.", at: exportAt },
+    { label: "To Luca", detail: "The Chrome extension writes approved entries into Luca.", at: exportAt },
   ],
 } satisfies SceneTiming;
 

@@ -46,7 +46,7 @@ const shots: Shot[] = [
     phone: { x: 285, y: 86, width: 225 },
   },
   {
-    label: "Excel file for Luca",
+    label: "Into Luca via the extension",
     target: { x: 499, y: 170, width: 222, height: 138 },
     phoneTargetWidth: 213,
     wide: { x: 493, y: 167, width: 248 },

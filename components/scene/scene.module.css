@@ -711,23 +711,29 @@ body:has([role="dialog"][aria-modal="true"]) header {
   animation-name: leafNext;
 }
 
-/* The black cover: closed over the right page, then it swings open on the spine. */
+/* The black cover: the booklet starts shut (cover on the right, nothing on the left), then the cover swings over the
+   spine and lands as page 1, which is printed on its back. Same box as a turning leaf, so it lands on the left page. */
 .cover {
   position: absolute;
-  top: 0;
-  bottom: 0;
+  top: 12px;
+  bottom: 12px;
   left: 50%;
+  width: calc(50% - 12px);
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  visibility: hidden;
+}
+
+.coverFront {
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   gap: var(--s-1);
-  width: 50%;
   padding: var(--s-6);
-  border-radius: 0 6px 6px 0;
   background: #0d0c0b;
   color: #ece6da;
-  transform-origin: left center;
-  visibility: hidden;
   backface-visibility: hidden;
 }
 
@@ -736,13 +742,18 @@ body:has([role="dialog"][aria-modal="true"]) header {
   animation: coverOpen var(--open) cubic-bezier(0.55, 0, 0.35, 1) both;
 }
 
+/* Shut: the left page is not there until the cover lays page 1 down. */
+.book[data-opening]:not([data-single]) > .page:nth-child(1) {
+  visibility: hidden;
+}
+
 @keyframes coverOpen {
   0%,
   25% {
     transform: rotateY(0deg);
   }
   to {
-    transform: rotateY(-178deg);
+    transform: rotateY(-180deg);
   }
 }
 

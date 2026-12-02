@@ -239,9 +239,16 @@ export const Manual = forwardRef<ManualHandle, { phone: boolean; reduced: boolea
           </div>
         )}
         <div className={styles.cover} aria-hidden="true" onAnimationEnd={() => setOpening(false)}>
-          <span className={styles.coverDisc} />
-          <span className={styles.coverSub}>How this site works</span>
-          <span className={styles.coverTitle}>Liner notes</span>
+          <div className={styles.coverFront}>
+            <span className={styles.coverDisc} />
+            <span className={styles.coverSub}>How this site works</span>
+            <span className={styles.coverTitle}>Liner notes</span>
+          </div>
+          {per === 2 && (
+            <div className={`${styles.leafFace} ${styles.leafBack}`}>
+              <Sheet page={list[0]} no={1} ids={false} />
+            </div>
+          )}
         </div>
         <button type="button" className={styles.manualClose} aria-label="Close the booklet" onClick={() => dialog.current?.close()}>
           <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">

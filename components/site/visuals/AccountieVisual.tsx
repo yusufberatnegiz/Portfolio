@@ -13,8 +13,11 @@ type Shot = {
 };
 
 const frame = { x: 0, y: 0, width: 742, height: 468 };
-// Continue the frame's background beyond its bottom edge to clear the caption.
-const shadeFrame = { ...frame, height: 560 };
+// The Chrome extension panel (420x704) stands right of the web app at the app's height; the last shot pans to it.
+const extension = { x: 760, y: 0, width: 279, height: 468 };
+const worldWidth = extension.x + extension.width;
+// Continue the background beyond the bottom edge to clear the caption, and across the extension.
+const shadeFrame = { ...frame, width: worldWidth, height: 560 };
 const viewportWidth = 400;
 const aspect = { wide: 4 / 3, phone: 1 };
 const shots: Shot[] = [
@@ -47,10 +50,9 @@ const shots: Shot[] = [
   },
   {
     label: "Into Luca via the extension",
-    target: { x: 499, y: 170, width: 222, height: 138 },
-    phoneTargetWidth: 213,
-    wide: { x: 493, y: 167, width: 248 },
-    phone: { x: 494, y: 140, width: 223 },
+    target: { x: 773, y: 43, width: 253, height: 137 }, // the approved receipts, marked as written to Luca
+    wide: { x: 735, y: 0, width: 330 },
+    phone: { x: 750, y: 0, width: 300 },
   },
 ];
 
@@ -81,7 +83,7 @@ function handoff(from: Rect, to: Rect, ratio: number): Crop {
   const areaAboveCaption = 0.85;
   const minimumWidth = (bottom - top) * ratio / areaAboveCaption;
   // Use the screenshot's column gutters as the left edge of the wider views.
-  const x = [284, 148, 131].find((edge) => edge <= left && edge + minimumWidth <= frame.width) ?? 0;
+  const x = [284, 148, 131].find((edge) => edge <= left && edge + minimumWidth <= worldWidth) ?? 0;
   const width = Math.max(right - x, minimumWidth);
   const height = width / ratio;
   return {
@@ -156,6 +158,7 @@ export function AccountieVisual() {
           "--phone-end": cameraPose(shots[finalIndex].phone),
         } as CSSProperties}>
           <image {...frame} href="/projects/accountie/fis-listesi-ui.png" />
+          <image {...extension} href="/projects/accountie/luca-ya-yaz-ui.png" />
           <rect {...shadeFrame} className={s.shade} mask={`url("#${maskId}")`} style={d(beats[finalIndex].at)} />
           {shots.map((shot, index) => (
             <g key={shot.label} {...spotlight(shot, index)}>

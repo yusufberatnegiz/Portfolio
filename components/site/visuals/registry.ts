@@ -27,8 +27,8 @@ export const scenes: Record<string, Scene> = {
     timing: accountieTiming,
     title: "How a receipt photo becomes a journal entry",
     description:
-      "A tour of the real Accountie web app with sample data: the receipt photo button, a receipt read into a draft with one field flagged for review, the expense accounts assigned by rules, the checked and approved counts, and the Luca panel for approved entries, which the Chrome extension writes into Luca.",
-    note: "The real Accountie web app with sample data.",
+      "A tour of the real Accountie web app with sample data: the receipt photo button, a receipt read into a draft with one field flagged for review, the expense accounts assigned by rules, the checked and approved counts, and the Chrome extension panel that writes the approved receipts into Luca.",
+    note: "The real Accountie web app and Chrome extension with sample data.",
     Art: AccountieVisual,
   },
   exai: {
